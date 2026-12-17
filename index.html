@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.17-1534">
+<meta name="app-version" content="2026.12.17-1539">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -445,12 +445,13 @@ var SESS={
     X('latpush','Rappel épaules : élévations latérales haltères','2 x 15','45 s','Légères. Les épaules récupèrent vite, ça ne gêne pas le bench de demain.',true),
     X('crunch','Abdos : crunch poulie haute, à genoux','3 x 12-15','60 s','Arrondis le dos, la charge tire vers le bas.',true)
   ]},
-  push:{name:'Push A',focus:'Pecs, épaules, triceps + rappels dos, biceps, mollets',dur:55,mdur:10,ex:[
+  push:{name:'Push A',focus:'Pecs, épaules, triceps + rappels dos, biceps, mollets',dur:59,mdur:10,ex:[
     X('couche','Développé couché barre','4 x 6-8','3 min','Semaine 1 : 70 kg. +2,5 kg quand les 4 séries passent à 8 reps.'),
     X('incpush','Développé incliné haltères','3 x 8-10','2 min','Charge qui laisse 2 reps de marge sur la dernière série.'),
     X('milhal','Développé militaire haltères assis','3 x 8-10','2 min','Dossier à 80-90°, descente contrôlée.'),
     X('latpoul','Élévations latérales poulie','3 x 12-15','60 s','Coude légèrement fléchi.'),
     X('triover','Extension triceps au-dessus de la tête, poulie','3 x 10-12','75 s','Coudes près des oreilles, étirement maximal.'),
+    X('tripd','Extension triceps poulie barre droite','3 x 12-15','60 s','Coudes collés au corps, extension complète.'),
     X('rowcab','Rappel dos : rowing câble assis, prise supination','3 x 10-12','90 s','Tire vers le nombril, poitrine fière.',true),
     X('curlpup','Rappel biceps : curl pupitre haltères','2 x 10-12','60 s','Descente en 2 s.',true),
     X('molreb','Rappel mollets : mollets debout','2 x 12-15','45 s','Pause 1 s en bas.',true)
@@ -513,7 +514,7 @@ function sessionFor(d){
   if(p.extraMini&&!dl){list=list.concat(MINI_PECS);dur+=4;}
   return {key:p.key,sess:s,list:list,dur:dur,deload:dl,p:p,off:false};
 }
-var MUS=[['Pecs',['couche','incpush','dips','ecart','pbfly','incline','mp','mh1']],['Dos',['tractions','rowing','tirage','rowapp','rowcab','tirsup']],['Épaules, côtés',['lateral','latpush','latpoul','mh3']],['Épaules, avant',['milbarre','milhal']],['Arrière d’épaule',['facepull']],['Biceps',['curlinc','marteau','curlez','curlpup']],['Triceps',['tri','tripush','triover','tribar']],['Quadriceps',['squat','presse','legext','presseb','mj1']],['Ischios, fessiers',['legcurl','rdl','hip','curlas','mj2']],['Mollets',['mollets','mollas','molreb']],['Abdos',['releve','crunch']]];
+var MUS=[['Pecs',['couche','incpush','dips','ecart','pbfly','incline','mp','mh1']],['Dos',['tractions','rowing','tirage','rowapp','rowcab','tirsup']],['Épaules, côtés',['lateral','latpush','latpoul','mh3']],['Épaules, avant',['milbarre','milhal']],['Arrière d’épaule',['facepull']],['Biceps',['curlinc','marteau','curlez','curlpup']],['Triceps',['tri','tripush','triover','tribar','tripd']],['Quadriceps',['squat','presse','legext','presseb','mj1']],['Ischios, fessiers',['legcurl','rdl','hip','curlas','mj2']],['Mollets',['mollets','mollas','molreb']],['Abdos',['releve','crunch']]];
 function musOf(id){var r=[];MUS.forEach(function(m){if(m[1].indexOf(id)>=0)r.push(m[0]);});return r;}
 var EXNAME={};Object.keys(SESS).forEach(function(k){SESS[k].ex.forEach(function(e){EXNAME[e.id]=e.n;});});
 
