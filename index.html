@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.17-1551">
+<meta name="app-version" content="2026.12.18-0937">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -513,7 +513,7 @@ function sessionFor(d){
   var list=s.ex.slice(),dl=isDeload(d),dur=s.dur;
   if(p.noMini||dl){list=list.filter(function(e){return !e.m;});dur-=(s.mdur!=null?s.mdur:3);}
   if(p.extraMini&&!dl){list=list.concat(MINI_PECS);dur+=4;}
-  return {key:p.key,sess:s,list:list,dur:dur,deload:dl,p:p,off:false};
+  return {key:p.key,sess:s,list:list,dur:dur,deload:dl,p:p,off:false,focus:(p.noMini||dl)?s.focus.split(' + ')[0]:s.focus};
 }
 var MUS=[['Pecs',['couche','incpush','dips','ecart','pbfly','incline','mp','mh1']],['Dos',['tractions','rowing','tirage','rowapp','rowcab','tirsup']],['Épaules, côtés',['lateral','latpush','latpoul','mh3']],['Épaules, avant',['milbarre','milhal']],['Arrière d’épaule',['facepull']],['Biceps',['curlinc','marteau','curlez','curlpup','curlez2']],['Triceps',['tri','tripush','triover','tribar','tripd']],['Quadriceps',['squat','presse','legext','presseb','mj1']],['Ischios, fessiers',['legcurl','rdl','hip','curlas','mj2']],['Mollets',['mollets','mollas','molreb']],['Abdos',['releve','crunch']]];
 function musOf(id){var r=[];MUS.forEach(function(m){if(m[1].indexOf(id)>=0)r.push(m[0]);});return r;}
@@ -722,7 +722,7 @@ function renderToday(){
   h+='<div class="card cards-first"><div class="day"><div class="score'+(n===3?' full':'')+'"><b>'+n+'/3</b><div class="blocks" aria-hidden="true">'+blocksHTML(st)+'</div><small>actions</small></div><div class="hook"><div class="t">'+esc(hk.t)+'</div><div class="s">'+esc(hk.s)+'</div></div></div>';
   h+='<div style="margin-top:14px">';
   h+='<button class="todo-row" data-go="weigh"><span class="ico w">'+ICON.scale+'</span><span class="main"><span class="t">Peser à jeun</span><br><span class="sb">'+(st.w&&day.kg!=null?fr(day.kg)+' kg enregistré':(weighDay(d)?'Avant de manger, après les toilettes':'Pas de pesée aujourd’hui, prochaine '+nextWeigh(d)))+'</span></span>'+(st.w?'<span class="tick">✓</span>':'<span class="go w">Peser</span>')+'</button>';
-  h+='<button class="todo-row" data-go="session"><span class="ico s">'+ICON.dumb+'</span><span class="main"><span class="t">'+(sx.off?'Jour de repos':esc(sx.sess.name))+'</span><br><span class="sb">'+(sx.off?'Marche, sommeil, protéines':esc(sx.sess.focus)+' · '+sx.dur+' min')+'</span></span>'+(st.s?'<span class="tick">✓</span>':'<span class="go s">Voir</span>')+'</button>';
+  h+='<button class="todo-row" data-go="session"><span class="ico s">'+ICON.dumb+'</span><span class="main"><span class="t">'+(sx.off?'Jour de repos':esc(sx.sess.name))+'</span><br><span class="sb">'+(sx.off?'Marche, sommeil, protéines':esc(sx.focus)+' · '+sx.dur+' min')+'</span></span>'+(st.s?'<span class="tick">✓</span>':'<span class="go s">Voir</span>')+'</button>';
   h+='<button class="todo-row" data-go="prot"><span class="ico p">'+ICON.food+'</span><span class="main"><span class="t">Protéines</span><br><span class="sb">'+st.prot+' g sur '+PTARGET+' g'+(st.p?'':' · minimum '+PMIN+' g')+'</span></span>'+(st.p?'<span class="tick">✓</span>':'<span class="go p">Ajouter</span>')+'</button>';
   h+='</div></div>';
   /* poids */
@@ -836,7 +836,7 @@ function renderSessionDay(){
   var nd=sx.list.filter(function(e){return lg(day,e.id).done;}).length,pct=Math.round(nd/sx.list.length*100),h=moveHTML(d);
   if(sx.deload)h+='<div class="note">Semaine de deload : 2 séries au lieu de 3-4, charges à -10 %, sans mini-blocs.</div>';
   if(sx.p.note)h+='<div class="note">'+esc(sx.p.note)+'</div>';
-  h+='<div class="card"><div class="ch" style="margin-bottom:10px"><h2>'+esc(sx.sess.focus)+'</h2><span>environ '+sx.dur+' min</span></div><div class="prog"><div class="bar o"><i id="pbar" style="width:'+pct+'%"></i></div><span id="ptxt">'+nd+'/'+sx.list.length+'</span></div></div>';
+  h+='<div class="card"><div class="ch" style="margin-bottom:10px"><h2>'+esc(sx.focus)+'</h2><span>environ '+sx.dur+' min</span></div><div class="prog"><div class="bar o"><i id="pbar" style="width:'+pct+'%"></i></div><span id="ptxt">'+nd+'/'+sx.list.length+'</span></div></div>';
   var shown=false;
   sx.list.forEach(function(e){
     if(e.m&&!shown){shown=true;h+='<div class="mini-l">Mini-bloc</div>';}
@@ -944,12 +944,12 @@ function renderProgress(){
 var sessView='day';
 var DSHORT=['L','M','M','J','V','S','D'];
 function weekPlan(){
-  var out=[];
-  [1,2,3,4,5,6,0].forEach(function(wd){
-    var k=WEEK_KEYS[wd],sx=SESS[k],o={wd:wd,key:k,s:sx,main:{},rap:{}};
-    if(sx)sx.ex.forEach(function(e){var n=nSets(e.s);musOf(e.id).forEach(function(mu){var t=e.m?o.rap:o.main;t[mu]=(t[mu]||0)+n;});});
+  var out=[],mon=mondayOf(TODAY);
+  for(var i=0;i<7;i++){
+    var dd=addDays(mon,i),wd=parse(dd).getDay(),sq=sessionFor(dd),o={wd:wd,d:dd,key:sq.key,s:sq.off?null:sq.sess,dur:sq.dur,main:{},rap:{},noMini:!!(sq.p&&sq.p.noMini)};
+    if(!sq.off)sq.list.forEach(function(e){var n=nSets(e.s);musOf(e.id).forEach(function(mu){var t=e.m?o.rap:o.main;t[mu]=(t[mu]||0)+n;});});
     out.push(o);
-  });
+  }
   return out;
 }
 function segHTML(){
@@ -964,9 +964,9 @@ function renderWeek(){
   wp.forEach(function(o){
     var cls=o.wd===todayWd?' class="today"':'';
     if(!o.s){h+='<tr data-pickwd="'+o.wd+'"'+cls+'><td class="sn">'+esc(JOURS[o.wd].slice(0,3))+'</td><td colspan="3" style="color:var(--muted)">Off, marche et protéines</td></tr>';return;}
-    h+='<tr data-pickwd="'+o.wd+'"'+cls+'><td class="sn">'+esc(JOURS[o.wd].slice(0,3))+'</td><td class="sn">'+esc(o.s.name)+'<small>'+o.s.dur+' min</small></td><td>'+esc(Object.keys(o.main).join(', '))+'</td><td class="rp">'+esc(Object.keys(o.rap).join(', ')||'–')+'</td></tr>';
+    h+='<tr data-pickwd="'+o.wd+'"'+cls+'><td class="sn">'+esc(JOURS[o.wd].slice(0,3))+'</td><td class="sn">'+esc(o.s.name)+'<small>'+o.dur+' min'+(get(o.d).done?' · fait':'')+'</small></td><td>'+esc(Object.keys(o.main).join(', '))+'</td><td class="rp">'+esc(Object.keys(o.rap).join(', ')||'–')+'</td></tr>';
   });
-  h+='</tbody></table><p class="hint">Chaque muscle a une séance lourde, puis des rappels légers 2 à 3 jours plus tard.</p></div>';
+  h+='</tbody></table><p class="hint">Cette semaine réelle, avec les ajustements de transition : pas de rappel sur un muscle travaillé lourd la veille.</p></div>';
   h+='<div class="card"><div class="ch"><h2>Muscles par jour</h2><span>séries par séance</span></div><div class="mx"><span></span>';
   wp.forEach(function(o){h+='<span class="h'+(o.wd===todayWd?' today':'')+'">'+DSHORT[wp.indexOf(o)]+'</span>';});
   h+='<span class="h">Σ</span>';
