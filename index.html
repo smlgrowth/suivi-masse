@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.18-0950">
+<meta name="app-version" content="2026.12.18-1541">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -288,6 +288,22 @@ tr[data-date]{cursor:pointer}
 .rec small{color:var(--muted);margin-left:6px}
 
 /* coach */
+.tipq{width:100%;height:44px;border:2px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:0 12px;margin-bottom:10px}
+.tipcats{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.tipcats::-webkit-scrollbar{display:none}
+.tcat{flex:none;min-height:36px;padding:0 12px;border:2px solid var(--edge);border-radius:999px;background:var(--surface);font-size:13px;font-weight:700;white-space:nowrap}
+.tcat.on{background:var(--pink);color:var(--on)}
+.tip{border:2px solid var(--edge);border-radius:8px;background:var(--surface);margin-bottom:8px;box-shadow:2px 2px 0 var(--sh)}
+.tip.myth{border-color:#c0392b}
+.tiph{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 12px;text-align:left;font-weight:700;font-size:14.5px}
+.tt{flex:1}
+.tc{font-family:var(--mono);font-size:18px;color:var(--muted)}
+.td{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--edge)}
+.td3{background:var(--green)}.td2{background:var(--orange)}.td1{background:var(--surface)}
+.tb{padding:0 12px 12px;font-size:14.5px}
+.tb p{margin:0 0 8px}
+.ts{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.ts b{font-weight:500;color:var(--ink)}
 .todo{list-style:none;margin:0;padding:0;counter-reset:n;display:grid;gap:10px}
 .todo li{counter-increment:n;display:flex;gap:12px;background:var(--surface);border:2px solid var(--edge);border-radius:8px;padding:12px 14px}
 .todo li::before{content:counter(n);flex:none;width:26px;height:26px;border:2px solid var(--edge);border-radius:6px;background:var(--pink);color:var(--on);font-family:var(--mono);font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;margin-top:0}
@@ -1072,6 +1088,85 @@ function renderWeek(){
   $('#v-session').innerHTML=h;
 }
 
+/* ---------- bibliothèque de tips (niveau de preuve : 3 fort, 2 modéré, 1 faible) ---------- */
+var TIPCATS=['Nutrition','Avant / après séance','Suppléments','Entraînement','Récupération','Sommeil','Mythes'];
+var TIPS=[
+['Nutrition','Les protéines du jour passent avant tout','Le total sur 24 h est le meilleur prédicteur de prise de muscle. Vise 1,6 à 2,2 g/kg ; ton objectif de 140 g (environ 2,1 g/kg) est dans la zone haute.',3,'ISSN 2017 (PubMed 28642676) ; Iraki 2019 (Sports 7:154)'],
+['Nutrition','Dose par prise : 0,25 à 0,55 g/kg','Pour toi, 25 à 35 g par prise suffisent à saturer la réponse. Au-dessus, le gain marginal baisse. Le plafond fixe de 30 g pour tout le monde est faux : il dépend du poids.',2,'Schoenfeld et Aragon 2018 (PMC5828430) ; Iraki 2019'],
+['Nutrition','4 prises de protéines plutôt que 1 ou 2','Répartir à peu près toutes les 3 à 4 h donne plus de stimulations de synthèse musculaire dans la journée qu’un seul gros repas.',2,'ISSN 2017 (PubMed 28642676)'],
+['Nutrition','Surplus modeste : +10 à +20 % de calories','Dans l’étude citée, un gros surplus (+600 kcal) a donné la même prise de masse maigre qu’un surplus modeste. Le débutant peut viser le haut de la fourchette, l’avancé le bas.',2,'Iraki 2019 (Sports 7:154)'],
+['Nutrition','Vitesse de prise : 0,25 à 0,5 % du poids par semaine','Pour 65 kg : environ 0,16 à 0,33 kg par semaine. Ta cible de +0,15 à +0,35 kg colle à la fourchette publiée.',2,'Iraki 2019 (Sports 7:154)'],
+['Nutrition','Juge le poids sur la moyenne de la semaine','Le poids varie d’un jour à l’autre avec l’eau et le sel. Plusieurs pesées par semaine et une moyenne réduisent l’erreur. Si la taille prend vite, baisse le surplus.',2,'Iraki 2019 (Sports 7:154)'],
+['Nutrition','Garde des glucides : au moins 3 à 5 g/kg','Les glucides alimentent les séances et épargnent les protéines. Les régimes très pauvres en glucides ou cétogènes donnent moins de muscle dans les essais.',2,'Iraki 2019 (Sports 7:154)'],
+['Nutrition','Ne descends pas trop bas en lipides','Entre 0,5 et 1,5 g/kg par jour (20 à 35 % des calories). Un apport très bas fait baisser la testostérone.',2,'Iraki 2019 (Sports 7:154)'],
+['Nutrition','Protéines animales : plus riches en leucine','Lait, œufs, viande et poisson déclenchent un peu mieux la synthèse musculaire que le végétal à quantité égale. Les écarts sur le long terme restent souvent non significatifs.',2,'Iraki 2019 (Sports 7:154)'],
+['Nutrition','Œuf entier plutôt que blanc seul : avantage possible','Une étude a vu plus de synthèse musculaire après des œufs entiers qu’après des blancs à protéines égales. Une étude récente trouve des résultats proches. Garde l’œuf entier, sans en faire un dogme.',1,'van Vliet 2017 (PubMed 28978542) ; PubMed 41643855'],
+['Nutrition','Hydratation : une perte de 2 % du poids coûte de la force','Une méta-analyse chiffre la baisse de force à environ 5,5 % en état de déshydratation. Le seuil exact pour la musculation reste discuté : bois avant et pendant, sans forcer à l’excès.',2,'Savoie 2015, Sports Med (méta-analyse) ; Cheuvront 2014 (PubMed 24692140)'],
+['Nutrition','Alcool : il freine la reconstruction après séance','Une forte dose d’alcool après l’entraînement réduit la synthèse musculaire, même avec des protéines. Si tu bois, évite le soir de séance.',2,'Parr 2014 (PubMed 24533082)'],
+['Nutrition','Oméga-3 : bon pour la santé, pas prouvé pour le muscle','2 à 3 g d’EPA et DHA par jour ont un intérêt santé. Aucun gain de masse musculaire n’est démontré.',1,'Iraki 2019 (Sports 7:154)'],
+['Nutrition','Multivitamine : un filet de sécurité, pas un booster','Une dose basse (jusqu’à 100 % des apports de référence) couvre les petits manques. Plus ne donne pas plus de muscle.',1,'Iraki 2019 (Sports 7:154)'],
+['Nutrition','Vitamine D : fais-la doser avant de supplémenter','Les méta-analyses ne trouvent pas d’effet net sur la force, sauf chez les personnes carencées (moins de 75 nmol/L). Un dosage sanguin en hiver répond mieux qu’une capsule au hasard.',1,'Sist 2023, Front Nutr (PubMed 37841405) ; Han 2019, PLoS One (PubMed 31039170)'],
+['Avant / après séance','Un repas protéiné dans les 1 à 2 h avant ou après','La date précise compte peu : ce qui compte, c’est qu’une prise de 25 à 35 g tombe autour de la séance. Avant ou après donne des résultats équivalents.',3,'Schoenfeld 2013 (PMC3879660) ; Schoenfeld 2017 (PeerJ)'],
+['Avant / après séance','Mange des glucides avant si tu t’entraînes à jeun','Chez des personnes à jeun depuis 8 h ou plus, des glucides avant la séance améliorent le volume réalisé. C’est surtout utile sur des séances de plus de 45 min avec 8 à 10 séries ou plus.',2,'Méta-analyse, PMC9584980'],
+['Avant / après séance','Déjà bien nourri : le sucre pré-séance n’ajoute rien','Quand les glucides de la journée sont suffisants, un shot de maltodextrine juste avant n’a pas amélioré la performance sur une série courte.',2,'J Sports Sci Med 2020 (PMC7196753)'],
+['Avant / après séance','Banane ou pain avant la séance, pas avant les protéines','Les glucides servent l’énergie et le glycogène de la séance. Leur effet sur l’assimilation des protéines n’est pas démontré (voir Mythes).',2,'ISSN nutrient timing 2017 (PMC5596471)'],
+['Avant / après séance','Glucides pendant une longue séance','Les glucides pendant l’effort soutiennent le glycogène et limitent les dégâts musculaires. Utile seulement si la séance dépasse 1 h.',2,'ISSN nutrient timing 2017 (PMC5596471)'],
+['Suppléments','Caféine : 3 à 6 mg/kg, environ 60 min avant','Pour 65 kg, la dose utile démarre vers 130 mg (2 mg/kg) et monte à 200 à 390 mg. Au-delà de 9 mg/kg, plus d’effets secondaires sans plus de bénéfice.',2,'ISSN caféine 2021 (PMC7777221)'],
+['Suppléments','Chewing-gum à la caféine : effet plus rapide','Absorbé par la bouche, il agit plus vite qu’une gélule. Pratique si tu t’entraînes tôt et que tu veux garder la caféine à distance du coucher.',2,'ISSN caféine 2021 (PMC7777221)'],
+['Suppléments','Caféine : tolérance et gain réel en musculation','L’effet diminue avec l’habitude, et il est moins net en musculation qu’en endurance. Garde-la pour les séances lourdes ou les jours de fatigue.',1,'Iraki 2019 (Sports 7:154)'],
+['Suppléments','Citrulline malate : environ 3 reps de plus','6 à 8 g, 40 à 60 min avant : environ 6 % de répétitions en plus avant l’échec. L’effet est petit et les études montrent un biais de publication.',1,'Meta-analyse (PubMed 34010809) ; Trexler 2019 (PubMed 30895562)'],
+['Suppléments','Bêta-alanine : utile surtout sur les séries longues','3 à 5 g par jour, effet après environ 4 semaines. Elle sert surtout sur les séries longues et les techniques d’intensité.',1,'Iraki 2019 (Sports 7:154)'],
+['Suppléments','Anti-inflammatoires : évite l’usage chronique à forte dose','1 200 mg d’ibuprofène par jour pendant 8 semaines a réduit le gain de muscle et de force. 400 mg par jour n’a pas montré d’effet. Pour une douleur, parle à un pharmacien : ceci n’est pas un avis médical.',2,'Lilja 2017 (PubMed 28834248) ; Krentz 2008 (PubMed 18461099)'],
+['Entraînement','Entraîne chaque muscle 2 fois par semaine','Deux passages par semaine donnent plus de croissance qu’un seul à volume égal. Trois ne prouve pas mieux que deux chez des lifters entraînés.',3,'Schoenfeld 2016 (PubMed 27102172) ; PMC6724585'],
+['Entraînement','Volume : 10 séries par semaine et par muscle au minimum','Moins de 5 séries donne environ moitié moins de croissance. La zone la plus citée pour les lifters entraînés va de 12 à 20 séries.',2,'Schoenfeld 2017 ; revue systématique 2022'],
+['Entraînement','Garde 1 à 2 reps en réserve, pas besoin d’aller à l’échec','À 1 ou 2 reps de l’échec, la croissance du quadriceps est proche de celle de l’échec total sur 8 semaines, avec moins de fatigue.',2,'Refalo 2024 (PubMed 38393985)'],
+['Entraînement','Repos de 2 à 3 minutes sur les gros exercices','Trois minutes de repos ont donné plus de muscle et de force qu’une minute chez des hommes entraînés. Un repos plus long te laisse garder tes charges.',2,'Schoenfeld 2016 (PubMed 26605807)'],
+['Entraînement','Charge l’étirement : descends bas','L’entraînement où le muscle est chargé étiré donne autant ou plus de croissance. Descends bas au squat et à la presse, laisse les pecs s’ouvrir au développé, étire les ischios au soulevé roumain.',2,'Wolf 2023, méta-analyse ; Kassiano 2023 (PubMed 36662126)'],
+['Entraînement','Amplitude complète sur les jambes','Pour les cuisses, l’amplitude complète a donné plus de croissance que l’amplitude partielle dans une méta-analyse.',2,'Pallarés 2021 (PubMed 34170576)'],
+['Entraînement','Partielles allongées : option en fin de série','Des répétitions partielles dans la zone étirée ont donné des gains similaires à l’amplitude complète chez des entraînés. Garde-les comme finisher, pas comme remplacement.',1,'Wolf 2025, PeerJ 13:e18904'],
+['Entraînement','Tempo : 2 à 8 secondes par rep, aucun besoin de ralentir plus','Des vitesses de 0,5 à 8 s par rep donnent une croissance similaire. Contrôle la descente, pousse avec intention, et ne compte pas les secondes comme un métronome.',2,'Schoenfeld 2015 (PubMed 25601394) ; Wolf 2023 (PMC10801605)'],
+['Entraînement','Pense au muscle sur les exercices d’isolation','Sur des curls, la focalisation sur le biceps a donné environ deux fois plus de croissance qu’une focalisation sur la charge. Pas d’effet sur les quadriceps, une seule étude, débutants.',1,'Schoenfeld 2018 (PubMed 29533715)'],
+['Entraînement','Une consigne mentale ne cible pas tous les muscles','Au développé couché, une consigne verbale a augmenté l’activité des triceps mais pas celle des pectoraux. Sers-toi du mind-muscle surtout sur l’isolation.',1,'Paoli 2019 (PMC6615069)'],
+['Entraînement','Échauffe-toi avec des séries progressives spécifiques','Des séries légères sur le mouvement du jour augmentent la vitesse des premières reps. Les études montrent des résultats mélangés sur la force maximale.',1,'Ribeiro 2021 (Motricidade 17:87) ; Ribeiro 2020 (PubMed 32971729)'],
+['Entraînement','Deload seulement si la fatigue l’impose','Une semaine de coupure à mi-parcours n’a pas changé la croissance des cuisses mais a baissé les gains de force. Pas besoin de la placer à date fixe si tu récupères bien. Une seule étude, 39 personnes.',1,'Coleman 2024 (PubMed 38274324)'],
+['Récupération','Pas de bain froid juste après la séance','L’immersion dans l’eau froide après la musculation réduit les signaux de croissance et la prise de muscle, pas la force maximale. Garde-la pour les jours sans objectif de masse.',2,'Roberts 2015 (PMC4594298) ; Fyfe 2019'],
+['Récupération','Une nuit blanche coupe la synthèse musculaire','Une nuit sans sommeil a baissé la synthèse protéique après repas d’environ 18 % et la testostérone d’environ 24 %, avec 21 % de cortisol en plus.',2,'Physiol Rep 2021 (PubMed 33400856)'],
+['Récupération','Dette de sommeil chronique : même effet, en plus lent','Cinq nuits à 4 h ont réduit la synthèse des protéines musculaires. Une semaine courte se rattrape en priorité avant d’ajouter du volume.',2,'Saner 2020 (PMC7217042)'],
+['Sommeil','Coupe la caféine 8 h avant le coucher','400 mg pris 6 h avant le coucher ont réduit le sommeil de plus d’une heure, sans que les sujets s’en rendent compte.',2,'Drake 2013 (PMC3805807)'],
+['Sommeil','Étends ton sommeil d’une trentaine de minutes','Des basketteurs qui ont visé 10 h au lit ont gagné en sprint et en précision. Petit groupe, sans témoin : prends-le comme une piste, pas une promesse.',1,'Mah 2011, Sleep (PMC3119836)'],
+['Sommeil','Chambre fraîche : autour de 18 °C','La fourchette citée va de 15 à 20 °C. Une chambre trop chaude réduit le sommeil profond et fait réveiller.',1,'Sleep Foundation ; Perlmutter 2025, Psychology Today'],
+['Sommeil','Lumière du jour dans l’heure après le réveil','La première lumière du matin cale l’horloge interne et la montée de mélatonine du soir. Preuve solide en chronobiologie, mais ma source ici est grand public.',1,'Sleep Station UK'],
+['Sommeil','Caséine avant le coucher : 30 à 40 g','Prise environ 30 min avant de dormir, elle augmente la synthèse nocturne. Les résultats sont mitigés avec 30 g, plus nets autour de 40 g. Sans skyr ni fromage blanc : lait ou poudre de caséine.',2,'Revue J Sci Med Sport 2021 (PubMed 32811763) ; PubMed 28536184'],
+['Mythes','Banane ou miel 5 min avant les protéines','Faux, à ma connaissance. Un essai a comparé 25 g de protéines seules à 25 g de protéines avec 50 g de glucides : pas plus de synthèse musculaire, pas moins de dégradation. Le miel monte vite la glycémie, ce qui ne change pas l’assimilation des protéines.',2,'Staples 2011, Med Sci Sports Exerc (PubMed 21131864)'],
+['Mythes','La fenêtre anabolique de 30 minutes','Réfutée par les méta-analyses : le total de la journée compte bien plus que l’horaire. Mange ta prise quand ça t’arrange, avant ou après.',3,'Schoenfeld 2013 (PMC3879660) ; 2017 (PeerJ)'],
+['Mythes','Il faut aller à l’échec à chaque série','Faux : 1 à 2 reps de marge donnent des résultats proches, pour moins de fatigue.',2,'Refalo 2024 (PubMed 38393985)'],
+['Mythes','Il faut descendre très lentement pour grossir','Faux : de 0,5 à 8 s par rep donne une croissance similaire.',2,'Schoenfeld 2015 (PubMed 25601394)'],
+['Mythes','Il faut un deload toutes les 4 à 6 semaines','Pas prouvé : dans un essai, une semaine de pause n’a rien ajouté à la croissance et a réduit la force.',1,'Coleman 2024 (PubMed 38274324)'],
+['Mythes','Plus de glucides pendant ou avant = plus de muscle','Seulement si la séance est longue ou si tu es à jeun. Sinon aucun gain de performance n’a été démontré.',2,'PMC9584980 ; PMC7196753'],
+['Mythes','Un bain de glace aide toujours à récupérer','Il aide à se sentir mieux, mais freine la croissance si tu le fais après la musculation.',2,'Roberts 2015 (PMC4594298)'],
+['Mythes','Un anti-inflammatoire aide à mieux récupérer','À forte dose et sur la durée, il a freiné la croissance dans l’essai de référence.',2,'Lilja 2017 (PubMed 28834248)']
+];
+var tipCat='Tous',tipQ='',tipOpen=-1;
+function tipBadge(e){return e===3?'Preuve forte':e===2?'Preuve modérée':'Preuve faible';}
+function tipListHtml(){
+  var q=tipQ.trim().toLowerCase(),n=0,h='';
+  TIPS.forEach(function(t,i){
+    if(tipCat!=='Tous'&&t[0]!==tipCat)return;
+    if(q&&(t[1]+' '+t[2]).toLowerCase().indexOf(q)<0)return;
+    n++;var open=tipOpen===i;
+    h+='<div class="tip'+(open?' open':'')+(t[0]==='Mythes'?' myth':'')+'"><button class="tiph" data-tip="'+i+'" aria-expanded="'+open+'"><span class="td td'+t[3]+'" aria-hidden="true"></span><span class="tt">'+esc(t[1])+'</span><span class="tc">'+(open?'−':'+')+'</span></button>'+(open?'<div class="tb"><p>'+esc(t[2])+'</p><p class="ts"><b>'+tipBadge(t[3])+'</b> · '+esc(t[4])+'</p></div>':'')+'</div>';
+  });
+  return h||'<p class="hint">Aucun tip ne correspond.</p>';
+}
+function tipsCard(){
+  var h='<div class="card"><div class="ch"><h2>Tips d’experts</h2><span class="hint m">'+TIPS.length+'</span></div><p class="hint" style="margin:0 0 10px">Chaque tip porte son niveau de preuve et sa source. Rouge : mythe à éviter.</p>';
+  h+='<input class="tipq" id="tipq" type="search" placeholder="Chercher (caféine, sommeil, tempo...)" value="'+esc(tipQ)+'" aria-label="Chercher un tip">';
+  h+='<div class="tipcats" id="tipcats">'+['Tous'].concat(TIPCATS).map(function(c){return '<button class="tcat'+(c===tipCat?' on':'')+'" data-tipcat="'+esc(c)+'">'+esc(c)+'</button>';}).join('')+'</div>';
+  h+='<div id="tiplist">'+tipListHtml()+'</div></div>';
+  return h;
+}
+function tipRefresh(){var l=$('#tiplist');if(l)l.innerHTML=tipListHtml();var c=$('#tipcats');if(c)c.querySelectorAll('.tcat').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tipcat')===tipCat);});}
+
 /* ---------- rendu : coach ---------- */
 function renderCoach(){
   var d=selected,sx=sessionFor(d),day=get(d),a=analyze(),items=[],s=stats();
@@ -1092,6 +1187,7 @@ function renderCoach(){
   if(d===TODAY&&!validated(d)&&s.streak>=2)items.push('Ta série de '+s.streak+' jours est en jeu : il te manque '+(status(d).w?'':'la pesée, ')+(status(d).s?'':'la séance, ')+(status(d).p?'':'des protéines, ')+'rien d’autre.');
   var h='<div class="card"><div class="ch"><h2>À faire aujourd’hui</h2></div><ol class="todo">'+items.slice(0,6).map(function(t){return '<li><span>'+esc(t)+'</span></li>';}).join('')+'</ol></div>';
   h+='<div class="card"><div class="ch"><h2>'+(sampleFn?'Analyse de Claude':'Résumé pour ton coach')+'</h2></div><p class="hint" style="margin:0 0 12px">'+(sampleFn?'Je lis tes 4 dernières semaines : poids, protéines, séances, sommeil, énergie, courbatures.':'Copie ton résumé, colle-le dans Claude et demande une analyse de tes 4 dernières semaines.')+'</p><button class="btn pink" id="ask" data-act="ask"'+(sampleFn?'':' hidden')+'>Analyser mes 4 dernières semaines</button><div class="ai" id="ai" hidden></div><button class="btn ghost" data-act="copy" id="copy" style="margin-top:10px">Copier mon résumé pour le chat</button><textarea class="copybox" id="copybox" readonly hidden aria-label="Résumé à copier"></textarea></div>';
+  h+=tipsCard();
   h+='<div class="card"><div class="ch"><h2>Effets</h2></div><p class="hint" style="margin:0 0 12px">Sons et vibrations à chaque coche, record et série validée. Les confettis restent actifs. La vibration ne marche pas sur iPhone.</p><button class="btn ghost" data-act="fxtoggle">'+(fxSound()?'Sons et vibrations : activés':'Sons et vibrations : coupés')+'</button></div>';
   h+='<div class="card"><div class="ch"><h2>Sauvegarde</h2></div><p class="hint" style="margin:0 0 12px">Exporte tes données avant de changer de téléphone ou d’adresse, importe-les pour tout récupérer. Les jours déjà présents sont conservés s’ils sont plus récents.</p><button class="btn ghost" data-act="exp">Exporter mes données</button><button class="btn ghost" data-act="imp" style="margin-top:10px">Importer un fichier</button><button class="btn ghost" data-act="impopen" style="margin-top:10px">Importer en collant du texte</button><input type="file" id="impfile" accept="application/json,.json,.txt" hidden><textarea class="copybox" id="bk" aria-label="Données de sauvegarde" hidden></textarea><button class="btn pink" data-act="imptext" id="imptext" hidden style="margin-top:10px">Importer ce texte</button></div>';
   $('#v-coach').innerHTML=h;
@@ -1309,8 +1405,11 @@ function addFoods(list){
   }
 }
 function setLog(id,patch){var logs=Object.assign({},get(selected).logs);logs[id]=Object.assign({done:false,kg:null,reps:''},lg(get(selected),id),patch);return logs;}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='tipq'){tipQ=e.target.value;tipOpen=-1;tipRefresh();}});
 document.addEventListener('click',function(e){
   var t=e.target,el;
+  if((el=t.closest('[data-tipcat]'))){tipCat=el.getAttribute('data-tipcat');tipOpen=-1;tipRefresh();return;}
+  if((el=t.closest('[data-tip]'))){var ti=+el.getAttribute('data-tip');tipOpen=tipOpen===ti?-1:ti;tipRefresh();return;}
   if((el=t.closest('[data-sv]'))){sessView=el.getAttribute('data-sv');renderAll();window.scrollTo(0,0);return;}
   if((el=t.closest('[data-pickwd]'))){var pw=+el.getAttribute('data-pickwd');selected=addDays(mondayOf(TODAY),(pw+6)%7);sessView='day';editingW=false;openEx=null;moveOpen=false;renderAll();window.scrollTo(0,0);return;}
   if((el=t.closest('.tab'))){setTab(el.getAttribute('data-tab'));return;}
