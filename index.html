@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.18-0942">
+<meta name="app-version" content="2026.12.18-0950">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -379,6 +379,7 @@ textarea.copybox{width:100%;min-height:120px;margin-top:10px;font:inherit;font-s
 .cel .t{font-size:24px;font-weight:800;font-stretch:75%;line-height:1.1;margin:3px 0 2px}
 .cel .s{font-size:14px;color:var(--muted)}
 .cel .x{position:absolute;right:12px;top:12px;font-family:var(--mono);font-weight:800;font-size:15px;background:var(--orange);color:var(--on);border:2px solid var(--edge);border-radius:7px;padding:2px 8px;animation:fxpop .5s .25s both}
+.inrow input::placeholder{color:var(--muted);opacity:.7}
 </style>
 </head>
 <body>
@@ -896,6 +897,17 @@ function beep(){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);var A=
 /* ---------- progression ---------- */
 function topReps(s){var m=/x\s*(\d+)(?:-(\d+))?/.exec(s);return m?+(m[2]||m[1]):0;}
 function nSets(s){var m=/^(\d+)/.exec(s);return m?+m[1]:0;}
+function dashReps(v){return String(v||'').replace(/(\d)[ \t]+(?=\d)/g,'$1 - ').replace(/[ \t]*-[ \t]*-[ \t]*/g,' - ');}
+function tipFor(e,last){
+  var t=e.t||'';
+  if(!last||last.kg==null||!t)return t;
+  var parts=t.match(/[^.]+\.?\s*/g)||[t],keep=[],plus=false,dropped=false;
+  parts.forEach(function(x){var y=x.trim();
+    if(/^(Semaines?\s[\d-]+\s*:|Dès la semaine)/i.test(y)||/^\+?\s?\d[\d,]*\s*kg\.?$/.test(y)){dropped=true;if(/\+\s?\d/.test(y))plus=true;}
+    else keep.push(y);});
+  if(!dropped)return t;
+  return ('Dernière charge : '+(plus?'+':'')+fr(last.kg).replace(/,0$/,'')+' kg ('+dlabel(last.d)+'). '+keep.join(' ')).trim();
+}
 function suggest(e,last){
   if(!last||last.kg==null)return null;
   var reps=(last.reps||'').split(/[^0-9]+/).filter(Boolean).map(Number),top=topReps(e.s),ns=nSets(e.s);
@@ -920,7 +932,7 @@ function renderSessionDay(){
     if(e.m&&!shown){shown=true;h+='<div class="mini-l">Mini-bloc</div>';}
     var l=lg(day,e.id),last=lastLog(e.id,d),open=openEx===e.id,isPR=l.kg!=null&&s.prByDay[d]&&isPRnow(d,e.id,l.kg);
     h+='<div class="ex'+(e.m?' mini':'')+(l.done?' done':'')+'"><div class="exh"><button class="circ" data-done="'+esc(e.id)+'" role="checkbox" aria-checked="'+!!l.done+'" aria-label="Marquer '+esc(e.n)+' comme fait">✓</button><button class="tx" data-open="'+esc(e.id)+'" aria-expanded="'+open+'"><span class="exn">'+esc(e.n)+(isPR?'<span class="pr">RECORD</span>':'')+'</span><br><span class="exm">'+esc(e.s)+' · repos '+esc(e.r)+(fmtLog(l)?' · '+esc(fmtLog(l)):'')+'</span></button><span class="arrow">'+(open?'▴':'▾')+'</span></div>';
-    if(open)h+='<div class="exb">'+(e.t?'<p class="tip">'+esc(e.t)+'</p>':'')+'<div class="inrow"><div><label for="kg-'+esc(e.id)+'">Charge (kg)</label><input id="kg-'+esc(e.id)+'" type="text" inputmode="decimal" data-lkg="'+esc(e.id)+'" value="'+(l.kg!=null?esc(fr(l.kg)):'')+'" placeholder="'+(last&&last.kg!=null?esc(fr(last.kg)):'0')+'"></div><div><label for="rp-'+esc(e.id)+'">Reps par série</label><input id="rp-'+esc(e.id)+'" type="text" data-lrp="'+esc(e.id)+'" value="'+esc(l.reps||'')+'" placeholder="'+(last&&last.reps?esc(last.reps):'8 8 7 7')+'"></div></div>'+(last?'<p class="last">Dernière fois, '+esc(dlabel(last.d))+' : '+esc(fmtLog(last))+'</p>':'')+(function(){var sg=suggest(e,last);return sg?'<p class="sug">'+esc(sg.t)+(l.kg==null?'<button class="usekg" data-usekg="'+esc(e.id)+'" data-v="'+sg.kg+'">Reprendre '+fr(sg.kg)+' kg</button>':'')+'</p>':'';})()+'<button class="btn ghost restgo" data-rest="'+esc(e.id)+'">Lancer le repos · '+esc(e.r)+'</button></div>';
+    if(open)h+='<div class="exb">'+(e.t?'<p class="tip">'+esc(tipFor(e,last))+'</p>':'')+'<div class="inrow"><div><label for="kg-'+esc(e.id)+'">Charge (kg)</label><input id="kg-'+esc(e.id)+'" type="text" inputmode="decimal" data-lkg="'+esc(e.id)+'" value="'+(l.kg!=null?esc(fr(l.kg)):'')+'" placeholder="'+(last&&last.kg!=null?esc(fr(last.kg)):'0')+'"></div><div><label for="rp-'+esc(e.id)+'">Reps par série</label><input id="rp-'+esc(e.id)+'" type="text" data-lrp="'+esc(e.id)+'" value="'+esc(l.reps||'')+'" placeholder="'+(last&&last.reps?esc(dashReps(last.reps)):'8 - 8 - 7 - 7')+'"></div></div>'+(last?'<p class="last">Dernière fois, '+esc(dlabel(last.d))+' : '+esc(fmtLog(last))+'</p>':'')+(function(){var sg=suggest(e,last);return sg?'<p class="sug">'+esc(sg.t)+(l.kg==null?'<button class="usekg" data-usekg="'+esc(e.id)+'" data-v="'+sg.kg+'">Reprendre '+fr(sg.kg)+' kg</button>':'')+'</p>':'';})()+'<button class="btn ghost restgo" data-rest="'+esc(e.id)+'">Lancer le repos · '+esc(e.r)+'</button></div>';
     h+='</div>';
   });
   h+='<div style="padding:14px 0 6px"><button class="btn '+(day.done?'done':'orange')+'" data-act="sessdone">'+(day.done?'Séance terminée, toucher pour annuler':'Terminer la séance · +30 XP')+'</button></div>';
@@ -1367,14 +1379,22 @@ document.addEventListener('click',function(e){
     else if(a==='imptext'){var bk=$('#bk');if(bk)importText(bk.value);}
   }
 });
+document.addEventListener('focusin',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-lrp')!=null)t._pv=t.value;});
 document.addEventListener('input',function(e){
   var t=e.target,id;
   if(t.id==='oth'){smartText=t.value;renderDetect();scheduleEst();return;}
   if(t.getAttribute&&t.getAttribute('data-unk')!=null){var it=det[+t.getAttribute('data-unk')];if(it){var uv=parseNum(t.value);if(uv!=null&&uv>0&&uv<=150)unk[it.key]=Math.round(uv);else delete unk[it.key];refreshAdd();}return;}
-  if((id=t.getAttribute&&t.getAttribute('data-lrp'))){save(selected,{logs:setLog(id,{reps:t.value})});}
+  if((id=t.getAttribute&&t.getAttribute('data-lrp'))){
+    var nv=t.value,pv=t._pv==null?'':t._pv;
+    if(nv.length>pv.length&&/\d[ \t]+$/.test(nv))nv=nv.replace(/[ \t]+$/,'')+' - ';
+    else if(nv.length>pv.length&&/-[ \t]+$/.test(nv)&&/ - $/.test(pv))nv=pv;
+    if(nv!==t.value)t.value=nv;
+    t._pv=nv;save(selected,{logs:setLog(id,{reps:nv})});
+  }
 });
 document.addEventListener('change',function(e){
-  var t=e.target,id=t.getAttribute&&t.getAttribute('data-lkg');
+  var t=e.target,id=t.getAttribute&&t.getAttribute('data-lkg'),rid=t.getAttribute&&t.getAttribute('data-lrp');
+  if(rid){var cv=dashReps(t.value).replace(/[ \t-]+$/,'').replace(/^[ \t-]+/,'');t.value=cv;t._pv=cv;save(selected,{logs:setLog(rid,{reps:cv})});return;}
   if(id){
     var v=parseNum(t.value),prevV=lg(get(selected),id).kg,prior=null;
     Object.keys(days).forEach(function(k){if(k>=selected||k<START)return;var l=lg(days[k],id);if(l.kg!=null&&!isNaN(l.kg)&&(prior==null||l.kg>prior))prior=l.kg;});
