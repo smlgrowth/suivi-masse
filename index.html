@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.18-1554">
+<meta name="app-version" content="2026.12.18-1600">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -288,6 +288,15 @@ tr[data-date]{cursor:pointer}
 .rec small{color:var(--muted);margin-left:6px}
 
 /* coach */
+.duel{margin:0 0 14px;padding:12px;border:2px solid var(--edge);border-radius:8px;background:var(--surface);box-shadow:2px 2px 0 var(--sh)}
+.recap{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}
+.rhead{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);color:var(--muted)}
+.rtitle{font-size:38px;line-height:1.02;font-weight:800;text-transform:uppercase;margin:18px 0 18px}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.rc{border:2px solid var(--edge);border-radius:8px;background:var(--surface);padding:12px;box-shadow:2px 2px 0 var(--sh);display:flex;flex-direction:column;gap:4px}
+.rc small{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase}
+.rc b{font-size:24px;font-weight:800}
+.rc span{font-size:12px;color:var(--muted)}
 .qrow{margin:0 0 12px}
 .qh{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:5px}
 .qh span{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
@@ -662,6 +671,7 @@ document.addEventListener('pointerdown',function(e){
 function save(d,patch){
   var before=stats(),vb=validated(d);
   days[d]=Object.assign({},get(d),patch,{u:Date.now()});queue(d);
+  try{updateDuel();}catch(e9){}
   var after=stats(),va=validated(d),gain=after.xp-before.xp;
   if(!vb&&va){
     var stk=after.streak,ms=[3,7,14,30].indexOf(stk)>=0;
@@ -784,6 +794,9 @@ function questsHTML(s){
   var pq=prev>=START?questsFor(prev,s):null;
   if(pq&&pq.done&&!get(prev).chest)h+=chest(prev,'Coffre de la semaine dernière',pq);
   if(!get(mon).chest&&!q.done)h+='<p class="hint" style="margin:10px 0 0">Les 3 quêtes validées : un coffre avec de l’XP et un tip rare.</p>';
+  var dow=parse(TODAY).getDay(),hot=dow===0,hotp=dow===1;
+  h+='<button class="btn '+(hot?'pink':'ghost')+'" data-act="recap" data-wk="'+mon+'" style="margin-bottom:8px">'+(hot?'Ton récap de la semaine est prêt':'Récap de cette semaine')+'</button>';
+  if(prev>=START)h+='<button class="btn '+(hotp?'pink':'ghost')+'" data-act="recap" data-wk="'+prev+'">Récap de la semaine dernière</button>';
   /* joker */
   var jk=s.jokers[mon];
   h+='<div class="jk"><span class="jd '+(jk?'used':'')+'"></span><span>Jour joker : '+(jk?'utilisé le '+esc(dlabel(jk)):'disponible, un jour raté ne casse pas ta série')+'</span></div>';
@@ -799,6 +812,67 @@ function tipDayHTML(){
   if(validated(TODAY)&&cnt>0){var t=TIPS[tipIdx(cnt-1)];
     return '<div class="card"><div class="ch"><h2>Tip du jour</h2><span class="hint m">débloqué</span></div><div class="tdy"><b>'+esc(t[1])+'</b><p>'+esc(t[2])+'</p><p class="ts"><b>'+tipBadge(t[3])+'</b> · '+esc(t[4])+'</p></div></div>';}
   return '<div class="card"><div class="ch"><h2>Tip du jour</h2><span class="hint m">verrouillé</span></div><p class="hint" style="margin:0">Valide ta journée (pesée, séance, protéines) pour débloquer un tip d’expert.</p></div>';
+}
+
+
+/* ---------- duel (tonnage vs dernière fois) et récap de semaine ---------- */
+function repSum(r){var m=String(r==null?'':r).match(/\d+/g);if(!m)return 0;var t=0;m.forEach(function(v){t+=parseInt(v,10);});return t;}
+function tonOf(x,ids){var t=0;Object.keys(x.logs||{}).forEach(function(id){if(ids&&ids.indexOf(id)<0)return;var l=lg(x,id);if(l.kg!=null&&!isNaN(l.kg))t+=l.kg*repSum(l.reps);});return Math.round(t);}
+function prevSame(d,key){for(var i=1;i<=28;i++){var k=addDays(d,-i);if(k<START)break;var x=days[k];if(!x)continue;var sx=sessionFor(k);if(!sx.off&&sx.key===key&&tonOf(x)>0)return k;}return null;}
+function duelInfo(d){
+  var sx=sessionFor(d);if(sx.off)return null;
+  var pk=prevSame(d,sx.key);if(!pk)return null;
+  var ids=sx.list.map(function(e){return e.id;}).filter(function(id){return lg(get(pk),id).kg!=null;});
+  if(!ids.length)return null;
+  return {prev:tonOf(get(pk),ids),cur:tonOf(get(d),ids),pk:pk};
+}
+function fmtVol(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");}
+function duelHTML(d){
+  var u=duelInfo(d);if(!u||!u.prev)return '';
+  var pc=Math.min(100,Math.round(u.cur/u.prev*100)),won=u.cur>u.prev;
+  return '<div class="duel" id="duel"><div class="qh"><b>Duel : ta dernière séance</b><span>'+fmtVol(u.cur)+' / '+fmtVol(u.prev)+' kg</span></div><div class="bar '+(won?'g':'o')+'"><i style="width:'+pc+'%"></i></div><p class="hint" style="margin:6px 0 0">'+(u.cur===0?'Tonnage = charge × reps. Dépasse '+fmtVol(u.prev)+' kg pour gagner.':won?'Gagné, +'+Math.round((u.cur/u.prev-1)*100)+' %.':'Il reste '+fmtVol(u.prev-u.cur)+' kg pour gagner.')+'</p></div>';
+}
+var duelWon={};
+function updateDuel(){
+  var el=$('#duel');if(!el||tab!=='session')return;
+  var u=duelInfo(selected);if(!u||!u.prev)return;
+  var key=selected+'|'+u.pk,won=u.cur>u.prev,was=duelWon[key];
+  var f=duelHTML(selected),t=document.createElement('div');t.innerHTML=f;el.replaceWith(t.firstChild);
+  if(was===undefined){duelWon[key]=won;return;}
+  if(won&&!was){duelWon[key]=true;toast('Duel gagné : +'+Math.round((u.cur/u.prev-1)*100)+' % de tonnage');sfx(SND.win);buzz([30,30,60]);confetti(innerWidth/2,innerHeight*.3,40,8);}
+  else duelWon[key]=won;
+}
+function weekRecap(mon,s){
+  var ds=[],i,d;for(i=0;i<7;i++){d=addDays(mon,i);if(d>=START&&d<=TODAY)ds.push(d);}
+  var r={mon:mon,n:ds.length,valid:0,sess:0,ton:0,prs:0,xp:0,protSum:0,protN:0,kgs:[]};
+  ds.forEach(function(x){var y=get(x);if(validated(x))r.valid++;if(y.done)r.sess++;r.ton+=tonOf(y);r.prs+=(s.prByDay[x]||0);r.xp+=dayXP(y)+(s.prByDay[x]||0)*25;var p=protOf(x);if(p>0){r.protSum+=p;r.protN++;}if(y.kg!=null)r.kgs.push(y.kg);});
+  r.xp+=(get(mon).chest?get(mon).chest.xp:0);
+  r.prot=r.protN?Math.round(r.protSum/r.protN):null;
+  r.kg=r.kgs.length?mean(r.kgs):null;
+  var pm=addDays(mon,-7),pd=[];for(i=0;i<7;i++){d=addDays(pm,i);if(d>=START)pd.push(d);}
+  r.pton=pd.reduce(function(a,x){return a+tonOf(get(x));},0);
+  var pk=pd.map(function(x){return get(x).kg;}).filter(function(v){return v!=null;});
+  r.pkg=pk.length?mean(pk):null;
+  r.q=questsFor(mon,s).done;
+  r.title=r.valid>=7?'Semaine parfaite':r.prs>=3?'Machine à records':r.sess>=5?'Assidu':r.valid>=5?'Régulier':r.sess>=3?'En construction':'Semaine à relancer';
+  return r;
+}
+function recapShare(r,s){
+  var L=['Ma semaine du '+dlabel(r.mon)+' : '+r.title,r.valid+' journées validées, '+r.sess+' séances, '+r.prs+' record'+(r.prs>1?'s':''),'Tonnage : '+fmtVol(r.ton)+' kg'+(r.prot?' · protéines moyennes : '+r.prot+' g':'')];
+  if(r.kg!=null)L.push('Poids moyen : '+fr(r.kg)+' kg'+(r.pkg!=null?' ('+sgn(r.kg-r.pkg,1)+' kg)':''));
+  L.push('+'+r.xp+' XP · niveau '+s.level);return L.join('\n');
+}
+function showRecap(mon){
+  var s=stats(),r=weekRecap(mon,s),old=$('#recap');if(old)old.remove();
+  var dt=r.pton>0?Math.round((r.ton/r.pton-1)*100):null,dk=(r.kg!=null&&r.pkg!=null)?r.kg-r.pkg:null;
+  function cell(k,v,sub){return '<div class="rc"><small>'+esc(k)+'</small><b>'+esc(v)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>';}
+  var h='<div class="rhead"><button class="lnk" data-act="recapx">Fermer</button><small>Semaine du '+esc(dlabel(r.mon))+'</small></div><div class="rtitle">'+esc(r.title)+'</div><div class="rgrid">';
+  h+=cell('Journées validées',r.valid+' / '+r.n)+cell('Séances',String(r.sess))+cell('Records',String(r.prs))+cell('XP gagnée','+'+r.xp);
+  h+=cell('Tonnage',fmtVol(r.ton)+' kg',dt==null?'':(dt>=0?'+':'')+dt+' % vs semaine précédente')+cell('Protéines moy.',r.prot?r.prot+' g':'–','objectif '+PTARGET+' g');
+  h+=cell('Poids moyen',r.kg!=null?fr(r.kg)+' kg':'–',dk==null?'':sgn(dk,1)+' kg vs semaine précédente')+cell('Quêtes',r.q?'3 / 3 ✓':'incomplètes',get(r.mon).chest?'coffre ouvert':'');
+  h+='</div><button class="btn pink" data-act="recapshare">Partager mon récap</button>';
+  var d=document.createElement('div');d.id='recap';d.className='recap';d.innerHTML=h;d._txt=recapShare(r,s);document.body.appendChild(d);
+  sfx(SND.win);buzz([30,30,60]);if(r.valid>=5)bigConfetti();
 }
 
 /* ---------- analyse du poids ---------- */
@@ -1012,10 +1086,12 @@ function renderSession(){
 function renderSessionDay(){
   var d=selected,day=get(d),sx=sessionFor(d),box=$('#v-session'),s=stats();
   if(sx.off){box.innerHTML='<div class="card restbox"><h2>Jour de récupération</h2><p>Marche facile de 20 à 30 minutes.</p><p>Garde tes protéines, comme un jour d’entraînement.</p><p>Dors 7 à 8 h : c’est là que le muscle se construit.</p></div>'+moveHTML(d);return;}
+  var du=duelInfo(d);if(du&&du.prev)duelWon[d+'|'+du.pk]=du.cur>du.prev;
   var nd=sx.list.filter(function(e){return lg(day,e.id).done;}).length,pct=Math.round(nd/sx.list.length*100),h=moveHTML(d);
   if(sx.deload)h+='<div class="note">Semaine de deload : 2 séries au lieu de 3-4, charges à -10 %, sans mini-blocs.</div>';
   if(sx.p.note)h+='<div class="note">'+esc(sx.p.note)+'</div>';
   h+='<div class="card"><div class="ch" style="margin-bottom:10px"><h2>'+esc(sx.focus)+'</h2><span>environ '+sx.dur+' min</span></div><div class="prog"><div class="bar o"><i id="pbar" style="width:'+pct+'%"></i></div><span id="ptxt">'+nd+'/'+sx.list.length+'</span></div></div>';
+  h+=duelHTML(d);
   var shown=false;
   sx.list.forEach(function(e){
     if(e.m&&!shown){shown=true;h+='<div class="mini-l">Mini-bloc</div>';}
@@ -1543,6 +1619,9 @@ document.addEventListener('click',function(e){
         else{bigConfetti();}
       }
     }
+    else if(a==='recap'){showRecap(el.getAttribute('data-wk'));}
+    else if(a==='recapx'){var rc=$('#recap');if(rc)rc.remove();}
+    else if(a==='recapshare'){var rc2=$('#recap');if(rc2){var tx=rc2._txt;if(navigator.share){navigator.share({text:tx}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(tx).then(function(){toast('Récap copié');});}}}
     else if(a==='openchest'){
       var wk=el.getAttribute('data-wk');if(!get(wk).chest){
         var r=Math.random(),cx=r<.6?40:r<.9?80:150,ct=Math.floor(Math.random()*TIPS.length);
