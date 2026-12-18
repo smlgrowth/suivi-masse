@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.18-1541">
+<meta name="app-version" content="2026.12.18-1554">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -288,6 +288,18 @@ tr[data-date]{cursor:pointer}
 .rec small{color:var(--muted);margin-left:6px}
 
 /* coach */
+.qrow{margin:0 0 12px}
+.qh{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:5px}
+.qh span{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+.qrow.ok .qh span{color:var(--ink)}
+.chest{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:2px solid var(--edge);border-radius:8px;background:var(--pink-soft);margin-bottom:10px;font-size:14px}
+.chest span{font-size:13px;color:var(--muted)}
+.lnk{align-self:flex-start;font-weight:700;text-decoration:underline;min-height:32px}
+.jk{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 12px}
+.jd{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--edge);background:var(--green)}
+.jd.used{background:var(--surface)}
+.tdy b{display:block;margin-bottom:6px}
+.tdy p{margin:0 0 8px;font-size:14.5px}
 .tipq{width:100%;height:44px;border:2px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:0 12px;margin-bottom:10px}
 .tipcats{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
 .tipcats::-webkit-scrollbar{display:none}
@@ -658,6 +670,10 @@ function save(d,patch){
   }
   else if(after.level>before.level){toast('Niveau '+after.level+' atteint : '+after.levelName);celebrate({k:'Niveau '+after.level,t:after.levelName,s:'Tu montes en grade.',c:'',snd:'big',big:true});}
   else if(gain>0)toast('+'+gain+' XP');
+  if(!celActive()&&after.avgKg!=null){
+    var mk=Math.floor(after.avgKg),seenK=msSeen(after.base);
+    if(mk>seenK&&mk<=GOAL){try{localStorage.setItem('suivi-ms',String(mk));}catch(e5){}celebrate({k:'Palier de poids',t:mk+' kg',s:mk>=GOAL?'Objectif atteint. Bravo.':'Moyenne sur 7 jours. Prochain palier : '+(mk+1)+' kg.',c:'o',snd:'big',big:true});}
+  }
   if(!celActive()&&typeof BADGES!=='undefined'){var nb=BADGES.filter(function(b){return b.c(after)&&!b.c(before);})[0];if(nb)celebrate({k:'Badge débloqué',t:nb.n,s:'Va voir ta collection dans Progrès.',c:'g',conf:50});}
 }
 function setSync(t){$('#sync').textContent=t||(dbMode==='cloud'?'Données sauvegardées en ligne.':'Données sauvegardées sur cet appareil.');}
@@ -697,7 +713,7 @@ function stats(){
   var keys=Object.keys(days).sort(),xp=0,prs=0,best={},prByDay={},sessions=0,weighed=0,maxProt=0;
   keys.forEach(function(k){
     var x=days[k];if(k<START)return;
-    xp+=dayXP(x);if(x.kg!=null)weighed++;if(x.done)sessions++;
+    xp+=dayXP(x);if(x.chest&&x.chest.xp)xp+=x.chest.xp;if(x.kg!=null)weighed++;if(x.done)sessions++;
     var p=protOf(k);if(p>maxProt)maxProt=p;
     var n=0;
     Object.keys(x.logs).forEach(function(id){
@@ -707,12 +723,15 @@ function stats(){
     });
     prByDay[k]=n;prs+=n;xp+=n*25;
   });
-  var run=0,bestRun=0,d;
-  for(d=START;d<TODAY;d=addDays(d,1)){if(validated(d)){run++;if(run>bestRun)bestRun=run;}else run=0;}
+  var run=0,bestRun=0,d,jk={};
+  for(d=START;d<TODAY;d=addDays(d,1)){
+    if(validated(d)){run++;if(run>bestRun)bestRun=run;}
+    else{var wkj=mondayOf(d);if(!jk[wkj])jk[wkj]=d;else run=0;}
+  }
   var streak=run+(validated(TODAY)?1:0);if(streak>bestRun)bestRun=streak;
   var level=Math.floor(Math.sqrt(xp/60))+1,lo=60*(level-1)*(level-1),hi=60*level*level;
-  var a=analyze(),base=baseline(weights()),gain=a.cur?a.cur.avg-base:0;
-  return {xp:xp,level:level,levelName:LEVELS[Math.min(level-1,LEVELS.length-1)],lo:lo,hi:hi,streak:streak,best:bestRun,prs:prs,prByDay:prByDay,bestKg:best,sessions:sessions,weighed:weighed,maxProt:maxProt,gain:gain};
+  var a=analyze(),base=baseline(weights()),gain=a.cur?a.cur.avg-base:0;var avgKg=a.cur?a.cur.avg:null;
+  return {xp:xp,level:level,levelName:LEVELS[Math.min(level-1,LEVELS.length-1)],lo:lo,hi:hi,streak:streak,best:bestRun,prs:prs,prByDay:prByDay,bestKg:best,sessions:sessions,weighed:weighed,maxProt:maxProt,gain:gain,base:base,avgKg:avgKg,jokers:jk};
 }
 var BADGES=[
   {n:'Première pesée',i:'scale',c:function(s){return s.weighed>=1;}},
@@ -728,6 +747,59 @@ var BADGES=[
   {n:'+1 kg',i:'trend',c:function(s){return s.gain>=1;}},
   {n:'+3 kg',i:'trend',c:function(s){return s.gain>=3;}}
 ];
+
+
+/* ---------- quêtes, coffre, joker, tip du jour, paliers ---------- */
+function msSeen(base){var v=NaN;try{v=parseInt(localStorage.getItem('suivi-ms'),10);}catch(e){}if(isNaN(v)){v=Math.floor(base);try{localStorage.setItem('suivi-ms',String(v));}catch(e){}}return v;}
+function questsFor(mon,s){
+  var ds=[],i,d;for(i=0;i<7;i++){d=addDays(mon,i);if(d>=START)ds.push(d);}
+  var past=ds.filter(function(x){return x<=TODAY;}),planned=ds.filter(function(x){return !sessionFor(x).off;}).length;
+  var cnt=function(f){return past.filter(f).length;};
+  var all={
+    sess:{k:'Séances',t:Math.max(1,planned-1),v:cnt(function(x){return !!get(x).done;}),u:'séances'},
+    prot:{k:'Protéines',t:4,v:cnt(function(x){return protOf(x)>=PTARGET-10;}),u:'jours à '+(PTARGET-10)+' g ou plus'},
+    pr:{k:'Record',t:1,v:past.reduce(function(a,x){return a+(s.prByDay[x]||0);},0),u:'record battu'},
+    sleep:{k:'Sommeil',t:4,v:cnt(function(x){var y=get(x).sleep;return y!=null&&y>=2;}),u:'nuits de 7 h ou plus'},
+    valid:{k:'Séries',t:5,v:cnt(validated),u:'journées validées'},
+    ci:{k:'Check-in',t:5,v:cnt(function(x){var y=get(x);return y.sleep!=null&&y.energy!=null&&y.sore!=null;}),u:'check-in complets'}
+  };
+  var rot=['pr','sleep','valid','ci'][weekNo(mon)%4];
+  var list=[all.sess,all.prot,all[rot]];
+  return {list:list,done:list.every(function(q){return q.v>=q.t;})};
+}
+function tipIdx(k){return (k*17)%TIPS.length;}
+function validatedCount(){var n=0,d;for(d=START;d<=TODAY;d=addDays(d,1))if(validated(d))n++;return n;}
+function questsHTML(s){
+  var mon=mondayOf(TODAY),prev=addDays(mon,-7),h='<div class="card"><div class="ch"><h2>Quêtes de la semaine</h2><span class="hint m">coffre à la clé</span></div>';
+  var q=questsFor(mon,s);
+  q.list.forEach(function(x){var pc=Math.min(100,Math.round(x.v/x.t*100)),ok=x.v>=x.t;
+    h+='<div class="qrow'+(ok?' ok':'')+'"><div class="qh"><b>'+esc(x.k)+'</b><span>'+Math.min(x.v,x.t)+' / '+x.t+' '+esc(x.u)+(ok?' ✓':'')+'</span></div><div class="bar o"><i style="width:'+pc+'%"></i></div></div>';});
+  function chest(m,label,qq){
+    var c=get(m).chest;
+    if(c)return '<div class="chest open"><b>'+label+' ouvert : +'+c.xp+' XP</b><span>Tip rare : '+esc(TIPS[c.tip][1])+'</span><button class="lnk" data-tipgo="'+c.tip+'">Lire</button></div>';
+    if(qq.done)return '<button class="btn pink" data-act="openchest" data-wk="'+m+'">Ouvrir le '+label.toLowerCase()+'</button>';
+    return '';
+  }
+  h+=chest(mon,'Coffre de la semaine',q);
+  var pq=prev>=START?questsFor(prev,s):null;
+  if(pq&&pq.done&&!get(prev).chest)h+=chest(prev,'Coffre de la semaine dernière',pq);
+  if(!get(mon).chest&&!q.done)h+='<p class="hint" style="margin:10px 0 0">Les 3 quêtes validées : un coffre avec de l’XP et un tip rare.</p>';
+  /* joker */
+  var jk=s.jokers[mon];
+  h+='<div class="jk"><span class="jd '+(jk?'used':'')+'"></span><span>Jour joker : '+(jk?'utilisé le '+esc(dlabel(jk)):'disponible, un jour raté ne casse pas ta série')+'</span></div>';
+  /* palier de poids */
+  if(s.avgKg!=null){
+    var span=Math.max(.5,GOAL-s.base),pw=Math.max(0,Math.min(100,Math.round((s.avgKg-s.base)/span*100))),nx=Math.min(GOAL,Math.floor(s.avgKg)+1);
+    h+='<div class="qrow"><div class="qh"><b>Vers '+GOAL+' kg</b><span>'+fr(s.avgKg)+' kg · prochain palier '+nx+' kg</span></div><div class="bar g"><i style="width:'+pw+'%"></i></div></div>';
+  }
+  return h+'</div>';
+}
+function tipDayHTML(){
+  var cnt=validatedCount();
+  if(validated(TODAY)&&cnt>0){var t=TIPS[tipIdx(cnt-1)];
+    return '<div class="card"><div class="ch"><h2>Tip du jour</h2><span class="hint m">débloqué</span></div><div class="tdy"><b>'+esc(t[1])+'</b><p>'+esc(t[2])+'</p><p class="ts"><b>'+tipBadge(t[3])+'</b> · '+esc(t[4])+'</p></div></div>';}
+  return '<div class="card"><div class="ch"><h2>Tip du jour</h2><span class="hint m">verrouillé</span></div><p class="hint" style="margin:0">Valide ta journée (pesée, séance, protéines) pour débloquer un tip d’expert.</p></div>';
+}
 
 /* ---------- analyse du poids ---------- */
 function weights(){return Object.keys(days).map(function(k){return days[k];}).filter(function(x){return x.kg!=null;}).sort(function(a,b){return a.date<b.date?-1:1;});}
@@ -820,6 +892,7 @@ function renderToday(){
   h+='<button class="todo-row" data-go="session"><span class="ico s">'+ICON.dumb+'</span><span class="main"><span class="t">'+(sx.off?'Jour de repos':esc(sx.sess.name))+'</span><br><span class="sb">'+(sx.off?'Marche, sommeil, protéines':esc(sx.focus)+' · '+sx.dur+' min')+'</span></span>'+(st.s?'<span class="tick">✓</span>':'<span class="go s">Voir</span>')+'</button>';
   h+='<button class="todo-row" data-go="prot"><span class="ico p">'+ICON.food+'</span><span class="main"><span class="t">Protéines</span><br><span class="sb">'+st.prot+' g sur '+PTARGET+' g'+(st.p?'':' · minimum '+PMIN+' g')+'</span></span>'+(st.p?'<span class="tick">✓</span>':'<span class="go p">Ajouter</span>')+'</button>';
   h+='</div></div>';
+  h+=questsHTML(s)+tipDayHTML();
   /* poids */
   var showW=weighDay(d)||day.kg!=null||editingW;
   h+=showW?'<div class="card" id="sec-weigh">':'';
@@ -1408,6 +1481,7 @@ function setLog(id,patch){var logs=Object.assign({},get(selected).logs);logs[id]
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='tipq'){tipQ=e.target.value;tipOpen=-1;tipRefresh();}});
 document.addEventListener('click',function(e){
   var t=e.target,el;
+  if((el=t.closest('[data-tipgo]'))){tipCat='Tous';tipQ='';tipOpen=+el.getAttribute('data-tipgo');setTab('coach');var lt=document.querySelector('.tip.open');if(lt)lt.scrollIntoView({block:'center'});return;}
   if((el=t.closest('[data-tipcat]'))){tipCat=el.getAttribute('data-tipcat');tipOpen=-1;tipRefresh();return;}
   if((el=t.closest('[data-tip]'))){var ti=+el.getAttribute('data-tip');tipOpen=tipOpen===ti?-1:ti;tipRefresh();return;}
   if((el=t.closest('[data-sv]'))){sessView=el.getAttribute('data-sv');renderAll();window.scrollTo(0,0);return;}
@@ -1467,6 +1541,14 @@ document.addEventListener('click',function(e){
         var a4=stats(),g4=a4.xp-b4.xp,nm=sessionFor(selected).sess.name;
         if(!celActive()||(celEl.querySelector('.k').textContent==='Badge débloqué'))celebrate({k:'Séance terminée',t:pick(['Séance '+nm+' dans la poche','Bien joué, '+nm+' est faite','Tu l’as fait']),s:pick(['Le plus dur est fait : tu es venu.','Chaque séance compte. Mange et dors maintenant.','Les muscles se construisent pendant le repos, pas à la salle.']),xp:'+'+g4+' XP',c:'o',snd:'big',big:true});
         else{bigConfetti();}
+      }
+    }
+    else if(a==='openchest'){
+      var wk=el.getAttribute('data-wk');if(!get(wk).chest){
+        var r=Math.random(),cx=r<.6?40:r<.9?80:150,ct=Math.floor(Math.random()*TIPS.length);
+        save(wk,{chest:{xp:cx,tip:ct}});
+        celebrate({k:cx>=150?'Coffre rare':'Coffre ouvert',t:'+'+cx+' XP',s:'Tip rare débloqué : '+TIPS[ct][1],c:cx>=150?'o':'g',snd:'big',big:true,ms:5200});
+        renderAll();
       }
     }
     else if(a==='fxtoggle'){var on=!fxSound();try{localStorage.setItem(FXK,on?'1':'0');}catch(e3){}el.textContent=on?'Sons et vibrations : activés':'Sons et vibrations : coupés';if(on){sfx(SND.win);buzz([30,30,60]);}}
