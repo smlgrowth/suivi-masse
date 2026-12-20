@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.20-2147">
+<meta name="app-version" content="2026.12.20-2149">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -294,6 +294,23 @@ tr[data-date]{cursor:pointer}
 .rtitle{font-size:38px;line-height:1.02;font-weight:800;text-transform:uppercase;margin:18px 0 18px}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
 .rc{border:2px solid var(--edge);border-radius:8px;background:var(--surface);padding:12px;box-shadow:2px 2px 0 var(--sh);display:flex;flex-direction:column;gap:4px}
+
+/* rituels dimanche / lundi */
+.wow{background:var(--bg)}
+.wow .wk{font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase;margin-top:22px}
+.wow .hero{font-size:76px;line-height:.95;font-weight:800;margin:6px 0 4px;letter-spacing:-1px}
+.wow .heros{font-size:17px;line-height:1.35;margin:0 0 22px}
+.wow .sec{margin:0 0 20px;opacity:0;transform:translateY(14px);animation:wowin .5s ease forwards}
+.wow .sec h3{font-family:var(--mono);font-size:12px;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.wow .plan{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wow .pd{border:2px solid var(--edge);border-radius:8px;background:var(--surface);padding:7px 2px;text-align:center;font-size:11px;line-height:1.2}
+.wow .pd b{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:600}
+.wow .pd.off{opacity:.45}
+.wow .pd.now{background:var(--pink);box-shadow:2px 2px 0 var(--sh)}
+.wow .goal{border:2px solid var(--edge);border-radius:10px;background:var(--surface);padding:12px;box-shadow:3px 3px 0 var(--sh);font-size:15px;line-height:1.4}
+.wow .goal b{font-size:20px}
+@keyframes wowin{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.wow .sec{animation:none;opacity:1;transform:none}}
 .rc small{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase}
 .rc b{font-size:24px;font-weight:800}
 .rc span{font-size:12px;color:var(--muted)}
@@ -873,9 +890,54 @@ function showRecap(mon){
   h+=cell('Journées validées',r.valid+' / '+r.n)+cell('Séances',String(r.sess))+cell('Records',String(r.prs))+cell('XP gagnée','+'+r.xp);
   h+=cell('Tonnage',fmtVol(r.ton)+' kg',dt==null?'':(dt>=0?'+':'')+dt+' % vs semaine précédente')+cell('Protéines moy.',r.prot?r.prot+' g':'–','objectif '+PTARGET+' g');
   h+=cell('Poids moyen',r.kg!=null?fr(r.kg)+' kg':'–',dk==null?'':sgn(dk,1)+' kg vs semaine précédente')+cell('Quêtes',r.q?'3 / 3 ✓':'incomplètes',get(r.mon).chest?'coffre ouvert':'');
-  h+='</div><button class="btn pink" data-act="recapshare">Partager mon récap</button>';
+  h+='</div><button class="btn pink" data-act="recapshare">Partager mon récap</button>';if(parse(TODAY).getDay()===0&&mon===mondayOf(TODAY))h+='<p class="hint" style="margin:14px 0 0;text-align:center">Demain, ta nouvelle semaine t’attend : plan, défis et cible.</p>';
   var d=document.createElement('div');d.id='recap';d.className='recap';d.innerHTML=h;d._txt=recapShare(r,s);document.body.appendChild(d);
   sfx(SND.win);buzz([30,30,60]);if(r.valid>=5)bigConfetti();
+}
+
+
+/* ---------- rituels : récap auto le dimanche, moment du lundi ---------- */
+var WOWLINES=[
+  'Une semaine de plus, c’est un muscle de plus. Va chercher la tienne.',
+  'Ce que tu fais cette semaine, ton corps le garde.',
+  'Pas besoin d’être parfait. Il faut juste être là mardi.',
+  'Les autres cherchent la motivation. Toi, tu as un plan.',
+  'Une séance faite vaut mieux que dix séances parfaites rêvées.'
+];
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function countUp(el,to,ms){
+  var t0=null,from=0;
+  function step(t){if(t0==null)t0=t;var k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=fmtVol(Math.round(from+(to-from)*e));if(k<1&&document.body.contains(el))requestAnimationFrame(step);}
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmtVol(to);return;}
+  requestAnimationFrame(step);
+}
+function showMonday(mon){
+  var old=$('#wow');if(old)old.remove();
+  var s=stats(),prev=addDays(mon,-7),r=weekRecap(prev,s),wk=weekNo(mon),bw=r.kg||s.avgKg||70;
+  var hero,heroTxt,sub;
+  if(r.ton>0){hero=r.ton;heroTxt=' kg soulevés';sub='Soit '+Math.round(r.ton/bw)+' fois ton poids de corps, en '+r.sess+' séance'+(r.sess>1?'s':'')+(r.prs?' et '+r.prs+' record'+(r.prs>1?'s':''):'')+'.';}
+  else{hero=r.valid;heroTxt=' journée'+(r.valid>1?'s':'')+' validée'+(r.valid>1?'s':'');sub='La semaine dernière est derrière. Celle-ci est vierge.';}
+  var q=questsFor(mon,s),i,d,h='<div class="rhead"><button class="lnk" data-act="wowx">Fermer</button><small>Lundi '+esc(dlabel(mon))+'</small></div>';
+  h+='<div class="wk">Semaine '+wk+' · série de '+s.streak+' jour'+(s.streak>1?'s':'')+'</div><div class="hero" id="wowhero">0</div><p class="heros"><b>'+esc(heroTxt.trim())+'</b><br>'+esc(sub)+'</p>';
+  h+='<div class="sec" style="animation-delay:.35s"><h3>Ton plan</h3><div class="plan">';
+  for(i=0;i<7;i++){d=addDays(mon,i);var sx=sessionFor(d),nm=sx.off?'Off':sx.sess.name;
+    h+='<div class="pd'+(sx.off?' off':'')+(d===TODAY?' now':'')+'"><b>'+JC[parse(d).getDay()]+'</b>'+esc(nm)+'</div>';}
+  h+='</div></div>';
+  h+='<div class="sec" style="animation-delay:.6s"><h3>Tes 3 défis, un coffre à la clé</h3>';
+  q.list.forEach(function(x){h+='<div class="qrow"><div class="qh"><b>'+esc(x.k)+'</b><span>'+x.t+' '+esc(x.u)+'</span></div></div>';});
+  h+='</div>';
+  if(s.avgKg!=null){h+='<div class="sec" style="animation-delay:.85s"><h3>Ta cible</h3><div class="goal">Moyenne sur 7 jours : <b>'+fr(s.avgKg)+' kg</b><br>Vise <b>'+fr(s.avgKg+.15,2)+' à '+fr(s.avgKg+.35,2)+' kg</b> d’ici dimanche prochain.</div></div>';}
+  h+='<div class="sec" style="animation-delay:1.1s"><p class="heros" style="margin-bottom:14px">'+esc(WOWLINES[wk%WOWLINES.length])+'</p><button class="btn pink" data-act="wowgo">Je relève la semaine</button></div>';
+  var el=document.createElement('div');el.id='wow';el.className='recap wow';el.innerHTML=h;document.body.appendChild(el);
+  countUp($('#wowhero'),hero,1400);
+  sfx(SND.big);buzz([40,40,80]);setTimeout(function(){if($('#wow'))bigConfetti();},900);
+}
+function autoRituals(){
+  if($('#recap')||$('#wow'))return;
+  var dow=parse(TODAY).getDay(),mon=mondayOf(TODAY),hr=new Date().getHours();
+  if(dow===0&&mon>=START&&lsGet('suivi-rs')!==mon&&(hr>=20||validated(TODAY))){lsSet('suivi-rs',mon);showRecap(mon);return;}
+  if((dow===1||dow===2)&&mon>addDays(START,0)&&lsGet('suivi-rm')!==mon){lsSet('suivi-rm',mon);showMonday(mon);}
 }
 
 /* ---------- analyse du poids ---------- */
@@ -1624,6 +1686,8 @@ document.addEventListener('click',function(e){
       }
     }
     else if(a==='recap'){showRecap(el.getAttribute('data-wk'));}
+    else if(a==='wowx'){var wx=$('#wow');if(wx)wx.remove();}
+    else if(a==='wowgo'){var wg=$('#wow');if(wg)wg.remove();bigConfetti();sfx(SND.big);buzz([30,30,60]);toast('Semaine lancée. Rendez-vous mardi.');}
     else if(a==='recapx'){var rc=$('#recap');if(rc)rc.remove();}
     else if(a==='recapshare'){var rc2=$('#recap');if(rc2){var tx=rc2._txt;if(navigator.share){navigator.share({text:tx}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(tx).then(function(){toast('Récap copié');});}}}
     else if(a==='openchest'){
@@ -1723,6 +1787,7 @@ function askClaude(){
 }
 
 loadLocal();setSync();renderAll();attachDb();attachSample();
+setTimeout(autoRituals,900);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(autoRituals,400);});
 })();
 </script>
 <script>
