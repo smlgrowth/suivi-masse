@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.20-2144">
+<meta name="app-version" content="2026.12.20-2147">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -584,7 +584,8 @@ var FOODS=[
   {n:'Steak haché 5 %',s:'125 g',p:26},{n:'Saumon',s:'130 g',p:28},
   {n:'Flocons d’avoine',s:'60 g',p:8},{n:'Lait',s:'250 ml',p:8},
   {n:'Pain',s:'2 tranches',p:7},{n:'Lentilles',s:'150 g cuites',p:13},
-  {n:'Pâtes ou riz',s:'200 g cuits',p:7},{n:'Fromage',s:'30 g',p:8}
+  {n:'Pâtes ou riz',s:'200 g cuits',p:7},{n:'Fromage',s:'30 g',p:8},
+  {n:'Fast-food',s:'burger, tacos, kebab · estimation',p:22}
 ];
 var MEALS=[
   {k:'Petit-déj',d:'Pain, blanc de poulet, 2 œufs',i:[{n:'2 œufs',p:12},{n:'Blanc de poulet, 2 tranches',p:11},{n:'Pain, 2 tranches',p:7}]},
@@ -1398,6 +1399,7 @@ var STOP={};
 /* p = protéines par portion ou unité, g = protéines pour 100 g (ou 100 ml), def = quantité par défaut */
 var FOODDB=[
   {n:'Œuf',k:['oeuf'],p:6,g:13},
+  {n:'Fast-food (burger, tacos, kebab)',k:['fast food','fastfood','burger','tacos','kebab','mcdo','mc do','macdo','burger king','kfc'],p:22,g:10},
   {n:'Pure Gainer',k:['gainer','pure gainer','lean gainer'],p:27,g:34},
   {n:'Whey',k:['whey','isolat','daily protein','shaker','proteine poudre','proteine whey'],p:25,g:80},
   {n:'Poulet',k:['poulet','blanc poulet','volaille'],p:40,g:27},
