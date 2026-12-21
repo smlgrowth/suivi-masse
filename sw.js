@@ -1,5 +1,5 @@
 /* Service worker : hors ligne et mises à jour. Change VERSION à chaque nouvelle version de l'app. */
-const VERSION='2026.12.20-2149';
+const VERSION='2026.12.21-0856';
 const CACHE='suivi-masse-'+VERSION;
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));});
