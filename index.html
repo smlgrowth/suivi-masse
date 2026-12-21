@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.21-1333">
+<meta name="app-version" content="2026.12.21-1407">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -33,20 +33,20 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#14110E; --surface:#1F1B17; --ink:#F4F0E8; --muted:#A39B90; --line:#38312A; --fill:#2A2520; --dot:#231F1A;
+  --bg:#000000; --surface:#141210; --ink:#F4F0E8; --muted:#A39B90; --line:#2E2822; --fill:#201C18; --dot:#16130F;
   --edge:#EDE7DC; --sh:#000000; --dash:#554C42;
   --pink:#FF7DBB; --pink-soft:#4B1D37; --pink-ink:#FFA6D0;
   --orange:#FF9B3D; --orange-soft:#4A2D12; --orange-ink:#FFBB78;
   --green:#46D699; --green-soft:#14392B; --green-ink:#7BE5B8;
-  --on:#14110E; --bad:#FF7B6E;
+  --on:#000000; --bad:#FF7B6E;
   color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#14110E; --surface:#1F1B17; --ink:#F4F0E8; --muted:#A39B90; --line:#38312A; --fill:#2A2520; --dot:#231F1A;
+  --bg:#000000; --surface:#141210; --ink:#F4F0E8; --muted:#A39B90; --line:#2E2822; --fill:#201C18; --dot:#16130F;
   --edge:#EDE7DC; --sh:#000000; --dash:#554C42;
   --pink:#FF7DBB; --pink-soft:#4B1D37; --pink-ink:#FFA6D0;
   --orange:#FF9B3D; --orange-soft:#4A2D12; --orange-ink:#FFBB78;
   --green:#46D699; --green-soft:#14392B; --green-ink:#7BE5B8;
-  --on:#14110E; --bad:#FF7B6E;
+  --on:#000000; --bad:#FF7B6E;
   color-scheme:dark;}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -553,15 +553,16 @@ var SESS={
     X('lateral','Rappel épaules : élévations latérales poulie','3 x 15','45 s','Coude légèrement fléchi.',true),
     X('tribar','Rappel triceps : extension poulie barre droite','2 x 12-15','60 s','Coudes collés au corps.',true)
   ]},
-  legsA:{name:'Legs A',focus:'Quadriceps, ischios, mollets, abdos + rappel biceps',dur:58,mdur:11,ex:[
+  legsA:{name:'Legs + Pull',focus:'Jambes, dos, biceps',dur:70,mdur:0,ex:[
     X('squat','Squat barre','4 x 6-8','3 min','Semaines 1-2 : 62,5 kg x 8. Semaine 3 : 67,5 kg. Cuisses au moins parallèles.'),
-    X('presse','Presse à cuisses','3 x 10-12','2 min','Pieds mi-hauteur, genoux dans l’axe.'),
-    X('legcurl','Leg curl allongé','3 x 10-12','90 s','Descente en 3 s.'),
-    X('legext','Leg extension','3 x 12-15','90 s','Pause 1 s en haut, dernière série à 0-1 rep de l’échec.'),
-    X('mollets','Mollets debout','4 x 10-15','60 s','Pause 1 s en bas et en haut.'),
-    X('latpush','Rappel épaules : élévations latérales haltères','2 x 15','45 s','Légères. Les épaules récupèrent vite, ça ne gêne pas le bench de demain.',true),
-    X('curlez2','Rappel biceps : curl barre EZ','3 x 10-12','60 s','Sans élan, descente en 2 s. Le dos est lourd vendredi, tu as 3 jours de récupération.',true),
-    X('crunch','Abdos : crunch poulie haute, à genoux','3 x 12-15','60 s','Arrondis le dos, la charge tire vers le bas.',true)
+    X('rdl','Soulevé de terre roumain','3 x 6-8','3 min','Étire les ischios en bas, dos plat. Arrête 2 à 3 reps avant l’échec : le bas du dos a déjà travaillé au squat, et tu le refais samedi.'),
+    X('curlas','Leg curl assis','3 x 10-12','90 s','Séries droites, descente en 3 s.'),
+    X('legext','Leg extension','3 x 12-15','90 s','Pause 1 s en haut. Saute-la en premier si le temps manque.'),
+    X('mollets','Mollets debout','3 x 12-15','60 s','Pause 1 s en bas et en haut.'),
+    X('tirage','Tirage poitrine prise neutre, machine','3 x 10-12','90 s','Démarre le mouvement avec les coudes, poitrine fière.'),
+    X('rowapp','Rowing machine, poitrine appuyée','3 x 10-12','90 s','Poitrine calée, pas d’élan. Ménage le bas du dos : le soulevé de terre roumain est samedi.'),
+    X('curlinc','Curl incliné haltères','3 x 10-12','60 s','Bras derrière le corps, étirement maximal.'),
+    X('marteau','Curl marteau','2 x 10-12','60 s','Dernière série à 0-1 rep de l’échec.')
   ]},
   push:{name:'Push A',focus:'Pecs, épaules, triceps + rappels dos, biceps, mollets',dur:59,mdur:12,ex:[
     X('couche','Développé couché barre','4 x 6-8','3 min','Semaine 1 : 70 kg. +2,5 kg quand les 4 séries passent à 8 reps.'),
