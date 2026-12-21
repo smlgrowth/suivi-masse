@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.21-0903">
+<meta name="app-version" content="2026.12.21-0904">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -993,7 +993,25 @@ function autoRituals(){
   if($('#recap')||$('#wow'))return;
   var dow=parse(TODAY).getDay(),mon=mondayOf(TODAY),hr=new Date().getHours();
   if(dow===0&&mon>=START&&lsGet('suivi-rs')!==mon&&(hr>=20||validated(TODAY))){lsSet('suivi-rs',mon);showRecap(mon);return;}
-  if((dow===1||dow===2)&&mon>addDays(START,0)&&lsGet('suivi-rm')!==mon){lsSet('suivi-rm',mon);showMonday(mon);}
+  if((dow===1||dow===2)&&mon>addDays(START,0)&&lsGet('suivi-rm')!==mon){lsSet('suivi-rm',mon);showMonday(mon);return;}
+  tipNews();
+}
+/* nouveaux tips : une fenêtre à la première ouverture après un ajout, pas à chaque ouverture */
+function tipNews(){
+  if(lsGet('suivi-tipnews-d')===TODAY)return;
+  var known;try{known=JSON.parse(lsGet('suivi-tipnews')||'null');}catch(e){known=null;}
+  if(!known)known=TIPS.slice(0,55).map(function(t){return t[1];});
+  var fresh=[],i;for(i=0;i<TIPS.length;i++)if(known.indexOf(TIPS[i][1])<0)fresh.push(i);
+  lsSet('suivi-tipnews-d',TODAY);
+  if(!fresh.length)return;
+  lsSet('suivi-tipnews',JSON.stringify(TIPS.map(function(t){return t[1];})));
+  var f=fresh[fresh.length-1],bt=0;fresh.forEach(function(x){if(TIPS[x][0]!=='Mythes'&&TIPS[x][3]>=bt){bt=TIPS[x][3];f=x;}});var t=TIPS[f],o=document.createElement('div');
+  o.id='wow';o.className='recap wow';
+  o.innerHTML='<div class="rhead"><button class="lnk" data-act="wowx">Fermer</button><small>Bibliothèque Coach</small></div>'+
+    '<div class="wk">'+fresh.length+' nouveau'+(fresh.length>1?'x':'')+' tip'+(fresh.length>1?'s':'')+'</div>'+
+    '<div class="sec"><h3>'+esc(t[1])+'</h3><p class="heros">'+esc(t[2])+'</p><p class="ts"><b>'+tipBadge(t[3])+'</b> · '+esc(t[4])+'</p></div>'+
+    '<div class="sec"><button class="btn pink" data-tipgo="'+f+'">Lire dans le Coach</button></div>';
+  document.body.appendChild(o);
 }
 
 
@@ -1772,7 +1790,7 @@ document.addEventListener('click',function(e){
       else if(histMode==='m'){var cm=histMo||TODAY.slice(0,7),yy=+cm.slice(0,4),mm=+cm.slice(5,7)+dir;if(mm<1){mm=12;yy--;}if(mm>12){mm=1;yy++;}var nm=yy+'-'+(mm<10?'0':'')+mm;if(nm>=START.slice(0,7)&&nm<=TODAY.slice(0,7))histMo=nm;}}
     renderAll();return;}
   if((el=t.closest('[data-wkn]'))){var wd=el.getAttribute('data-wkn')==='next'?7:-7,tg=addDays(selected,wd);if(tg>TODAY)tg=TODAY;if(tg<START)return;selected=tg;smartText='';unk={};editingW=false;renderAll();return;}
-  if((el=t.closest('[data-tipgo]'))){tipCat='Tous';tipQ='';tipOpen=+el.getAttribute('data-tipgo');setTab('coach');var lt=document.querySelector('.tip.open');if(lt)lt.scrollIntoView({block:'center'});return;}
+  if((el=t.closest('[data-tipgo]'))){var tw=$('#wow');if(tw)tw.remove();tipCat='Tous';tipQ='';tipOpen=+el.getAttribute('data-tipgo');setTab('coach');var lt=document.querySelector('.tip.open');if(lt)lt.scrollIntoView({block:'center'});return;}
   if((el=t.closest('[data-tipcat]'))){tipCat=el.getAttribute('data-tipcat');tipOpen=-1;tipRefresh();return;}
   if((el=t.closest('[data-tip]'))){var ti=+el.getAttribute('data-tip');tipOpen=tipOpen===ti?-1:ti;tipRefresh();return;}
   if((el=t.closest('[data-sv]'))){sessView=el.getAttribute('data-sv');renderAll();window.scrollTo(0,0);return;}
