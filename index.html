@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.21-0901">
+<meta name="app-version" content="2026.12.21-0903">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -841,6 +841,19 @@ function questsFor(mon,s){
   return {list:list,done:list.every(function(q){return q.v>=q.t;})};
 }
 function tipIdx(k){return (k*17)%TIPS.length;}
+/* tip du jour : un par jour validé, pas de répétition avant d'avoir tout vu ; les nouveaux tips passent dans le tour en cours */
+function tipOfDay(d){
+  var asg=JSON.parse(lsGet('suivi-tipday')||'{}'),seen=JSON.parse(lsGet('suivi-tipseen')||'[]');
+  var key=function(i){return TIPS[i][1];};
+  if(asg[d]!=null){for(var a=0;a<TIPS.length;a++)if(key(a)===asg[d])return a;}
+  var left=[],i;for(i=0;i<TIPS.length;i++)if(seen.indexOf(key(i))<0)left.push(i);
+  if(!left.length){seen=[];for(i=0;i<TIPS.length;i++)left.push(i);}
+  var h=0,j;for(j=0;j<d.length;j++)h=(h*31+d.charCodeAt(j))%100003;
+  var pick=left[h%left.length];
+  asg[d]=key(pick);seen.push(key(pick));
+  lsSet('suivi-tipday',JSON.stringify(asg));lsSet('suivi-tipseen',JSON.stringify(seen));
+  return pick;
+}
 function validatedCount(){var n=0,d;for(d=START;d<=TODAY;d=addDays(d,1))if(validated(d))n++;return n;}
 function questsHTML(s){
   var mon=mondayOf(TODAY),prev=addDays(mon,-7),h='<div class="card"><div class="ch"><h2>Quêtes de la semaine</h2><span class="hint m">coffre à la clé</span></div>';
@@ -872,7 +885,7 @@ function questsHTML(s){
 }
 function tipDayHTML(){
   var cnt=validatedCount();
-  if(validated(TODAY)&&cnt>0){var t=TIPS[tipIdx(cnt-1)];
+  if(validated(TODAY)&&cnt>0){var t=TIPS[tipOfDay(TODAY)];
     return '<div class="card"><div class="ch"><h2>Tip du jour</h2><span class="hint m">débloqué</span></div><div class="tdy"><b>'+esc(t[1])+'</b><p>'+esc(t[2])+'</p><p class="ts"><b>'+tipBadge(t[3])+'</b> · '+esc(t[4])+'</p></div></div>';}
   return '<div class="card"><div class="ch"><h2>Tip du jour</h2><span class="hint m">verrouillé</span></div><p class="hint" style="margin:0">Valide ta journée (pesée, séance, protéines) pour débloquer un tip d’expert.</p></div>';
 }
