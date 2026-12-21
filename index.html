@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.21-0856">
+<meta name="app-version" content="2026.12.21-0859">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -1413,7 +1413,7 @@ function renderWeek(){
 }
 
 /* ---------- bibliothèque de tips (niveau de preuve : 3 fort, 2 modéré, 1 faible) ---------- */
-var TIPCATS=['Nutrition','Avant / après séance','Suppléments','Entraînement','Récupération','Sommeil','Mythes'];
+var TIPCATS=['Nutrition','Avant / après séance','Suppléments','Entraînement','Récupération','Sommeil','Santé et performance','Mythes'];
 var TIPS=[
 ['Nutrition','Les protéines du jour passent avant tout','Le total sur 24 h est le meilleur prédicteur de prise de muscle. Vise 1,6 à 2,2 g/kg ; ton objectif de 140 g (environ 2,1 g/kg) est dans la zone haute.',3,'ISSN 2017 (PubMed 28642676) ; Iraki 2019 (Sports 7:154)'],
 ['Nutrition','Dose par prise : 0,25 à 0,55 g/kg','Pour toi, 25 à 35 g par prise suffisent à saturer la réponse. Au-dessus, le gain marginal baisse. Le plafond fixe de 30 g pour tout le monde est faux : il dépend du poids.',2,'Schoenfeld et Aragon 2018 (PMC5828430) ; Iraki 2019'],
@@ -1468,7 +1468,17 @@ var TIPS=[
 ['Mythes','Il faut un deload toutes les 4 à 6 semaines','Pas prouvé : dans un essai, une semaine de pause n’a rien ajouté à la croissance et a réduit la force.',1,'Coleman 2024 (PubMed 38274324)'],
 ['Mythes','Plus de glucides pendant ou avant = plus de muscle','Seulement si la séance est longue ou si tu es à jeun. Sinon aucun gain de performance n’a été démontré.',2,'PMC9584980 ; PMC7196753'],
 ['Mythes','Un bain de glace aide toujours à récupérer','Il aide à se sentir mieux, mais freine la croissance si tu le fais après la musculation.',2,'Roberts 2015 (PMC4594298)'],
-['Mythes','Un anti-inflammatoire aide à mieux récupérer','À forte dose et sur la durée, il a freiné la croissance dans l’essai de référence.',2,'Lilja 2017 (PubMed 28834248)']
+['Mythes','Un anti-inflammatoire aide à mieux récupérer','À forte dose et sur la durée, il a freiné la croissance dans l’essai de référence.',2,'Lilja 2017 (PubMed 28834248)'],
+['Santé et performance','Dors à heures régulières, pas seulement longtemps','Dans une grande cohorte, la régularité des heures de coucher et de lever prédisait la mortalité mieux que la durée de sommeil. Étude d’observation : elle montre un lien, pas une preuve de cause. Vise la même heure de coucher à 30 min près, week-end compris.',2,'Windred 2023, Sleep (PubMed 37738616) ; Cribb 2023, eLife (PubMed 37995126)'],
+['Santé et performance','Marche : 8 000 à 10 000 pas, le chiffre rond n’est pas magique','Chez les adultes plus jeunes, le risque de décès baisse nettement jusqu’à 8 000 à 10 000 pas par jour. Les 10 000 pas ne reposent pas sur une preuve précise. Pense à les compter dans ton surplus : si ton poids stagne, mange plus avant de bouger moins.',2,'Paluch 2022, Lancet Public Health (PubMed 35247352)'],
+['Santé et performance','Casse la position assise : 2 à 5 minutes de marche légère','Marcher doucement après un repas ou toutes les 60 à 90 minutes de bureau lisse la glycémie davantage que rester debout. C’est un gain de santé et d’énergie, pas de muscle. Idéal juste après le déjeuner.',2,'Buffey 2022, Sports Med (doi 10.1007/s40279-022-01649-4) ; marche après repas, méta-analyse 2023 (PubMed 36715875)'],
+['Santé et performance','Fibres : 25 à 29 g par jour au minimum','La méta-analyse commandée par l’OMS relie 25 à 29 g de fibres par jour à 15 à 30 % de risque en moins de décès et de maladie cardiovasculaire, de diabète de type 2 et de cancer colorectal, ainsi qu’à moins de cholestérol. Sources faciles : céréales complètes, légumineuses, légumes, fruits entiers. Monte progressivement pour éviter les ballonnements.',3,'Reynolds 2019, Lancet (PubMed 30638909)'],
+['Santé et performance','Ta muscu protège aussi ta santé : 30 à 60 min par semaine suffisent déjà','Le renforcement musculaire est associé à 10 à 20 % de risque en moins de décès, de maladie cardiovasculaire et de diabète, avec un maximum d’effet vers 30 à 60 min par semaine. Études d’observation, niveau de preuve GRADE bas : à lire comme un bonus, pas comme une promesse.',2,'Momma 2022, Br J Sports Med (PubMed 35228201)'],
+['Santé et performance','Zinc : l’alimentation suffit presque toujours','L’apport recommandé est de 11 mg par jour pour un homme adulte. Viande, poisson, fruits de mer, œufs et produits laitiers en fournissent. Au-delà du besoin, la supplémentation n’est pas recommandée, et l’excès pose des problèmes (le plafond est de 40 mg par jour). Le dosage sanguin du zinc est un mauvais indicateur de ton statut.',3,'NIH Office of Dietary Supplements, fiche Zinc ; MedlinePlus (zinc)'],
+['Santé et performance','Poisson gras 1 à 2 fois par semaine','Les autorités cardiologiques recommandent 1 à 2 portions de poisson par semaine (saumon, sardines, maquereau) pour la santé du cœur. Pas de recommandation de complément pour quelqu’un sans risque cardiovasculaire élevé. Rien ne prouve un bénéfice direct sur le muscle.',2,'American Heart Association, via NIH ODS (fiche Oméga-3)'],
+['Santé et performance','Respiration lente : 5 minutes à 6 respirations par minute','Environ 5 secondes d’inspiration et 5 secondes d’expiration, par le ventre. Les méta-analyses montrent un effet immédiat sur la tension et la variabilité cardiaque, et une baisse modérée du stress ressenti. Utile entre deux appels ou avant de dormir.',2,'Shao 2024, Mindfulness (doi 10.1007/s12671-023-02294-2) ; Effect of breathwork on stress, Sci Rep 2023 (PMC9828383)'],
+['Santé et performance','Douche chaude 1 à 2 h avant le coucher','Une douche ou un bain à 40 à 42,5 °C, 1 à 2 h avant de dormir, raccourcit l’endormissement d’une dizaine de minutes en moyenne. Le refroidissement qui suit favorise le sommeil. Ne la prends pas juste avant de te coucher.',2,'Haghayegh 2019, Sleep Med Rev (PubMed 31102877)'],
+['Santé et performance','Magnésium pour dormir : preuves faibles','Les essais sont rares et de mauvaise qualité, surtout chez des seniors insomniaques. Le temps d’endormissement baisse dans l’analyse, mais le temps de sommeil total ne change pas de façon significative. Mieux vaut d’abord soigner horaires, lumière et caféine.',1,'Mah et Pitre 2021, BMC Complement Med Ther (PubMed 33865376)']
 ];
 var tipCat='Tous',tipQ='',tipOpen=-1;
 function tipBadge(e){return e===3?'Preuve forte':e===2?'Preuve modérée':'Preuve faible';}
