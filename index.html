@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.21-1407">
+<meta name="app-version" content="2026.12.23-2101">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -423,6 +423,16 @@ textarea.copybox{width:100%;min-height:120px;margin-top:10px;font:inherit;font-s
 .rest button{background:var(--surface);color:var(--ink);border:2px solid var(--edge);border-radius:8px;padding:8px 12px;font-family:var(--mono);font-size:12px}
 .restgo{margin-top:10px;width:100%}
 .sug{margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--green);font-weight:600}
+.exr{display:inline-block;margin-top:1px;color:var(--green)}
+.exb p.rule{font-size:13px;line-height:1.45;color:var(--ink);border-left:3px solid var(--green);padding:2px 0 2px 10px;margin:0 0 12px}
+.exv{margin-top:8px;font-family:var(--mono);font-size:12px;line-height:1.45;color:var(--green);font-weight:600}
+.exv:empty{display:none}
+.rulecard summary{cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.rulecard .rl{font-size:13px;line-height:1.45;margin:10px 0 6px}
+.rulecard .rr{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-top:2px solid var(--line)}
+.rulecard .rk{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.rulecard .rv{font-size:13px;line-height:1.4}
+.rulecard .rm{font-family:var(--mono);font-size:11.5px;color:var(--green)}
 .usekg{margin-left:8px;background:var(--surface);border:2px solid var(--edge);border-radius:6px;padding:3px 8px;font-family:var(--mono);font-size:11px}
 .p7{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px;position:relative}
 .p7 .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
@@ -1223,7 +1233,7 @@ function updateRing(){
 }
 
 /* ---------- rendu : séance ---------- */
-function lastLog(id,d){for(var i=1;i<=90;i++){var k=addDays(d,-i),x=days[k];if(x){var l=lg(x,id);if(l.kg!=null||l.reps)return {kg:l.kg,reps:l.reps,d:k};}}return null;}
+function lastLog(id,d){for(var i=1;i<=90;i++){var k=addDays(d,-i),x=days[k];if(x&&!isDeload(k)){var l=lg(x,id);if(l.kg!=null||l.reps)return {kg:l.kg,reps:l.reps,d:k};}}return null;}
 function fmtLog(l){return (l.kg!=null?fr(l.kg)+' kg':'')+(l.kg!=null&&l.reps?' · ':'')+(l.reps||'');}
 function weekPlanned(d){var mon=mondayOf(d);for(var i=0;i<7;i++){var x=days[addDays(mon,i)];if(x&&x.plan)return true;}return false;}
 function moveHTML(d){
@@ -1278,12 +1288,64 @@ function tipFor(e,last){
   if(!dropped)return t;
   return ('Dernière charge : '+(plus?'+':'')+fr(last.kg).replace(/,0$/,'')+' kg ('+dlabel(last.d)+'). '+keep.join(' ')).trim();
 }
+function rng(s){var m=/^\s*(\d+)\s*x\s*(\d+)(?:-(\d+))?/.exec(s||'');if(!m)return null;var ns=+m[1],a=+m[2],b=m[3]?+m[3]:null;return {ns:ns,lo:b?a:Math.max(1,a-3),hi:b||a,fixed:!b};}
+function rlabel(r){return r.hi<=8?'lourd':r.hi<=10?'moyen':r.hi<=12?'léger':'très léger';}
+function rtxt(r){return r.fixed?String(r.hi):r.lo+'-'+r.hi;}
+function kgf(n){return fr(n).replace(/,0$/,'');}
+function incOf(e){if(e.id==='releve')return {v:0,t:'puis une charge légère'};return /haltère|marteau/i.test(e.n)?{v:2,t:'+2 kg par haltère'}:{v:2.5,t:'+2,5 kg'};}
+function exTarget(r){var a=[];for(var i=0;i<r.ns;i++)a.push(r.hi);return a.join('-');}
+function parseReps(v){return String(v||'').split(/[^0-9]+/).filter(Boolean).map(Number);}
+function ruleTxt(e){
+  var r=rng(e.s);if(!r)return '';
+  var inc=incOf(e);
+  if(e.id==='releve')return 'Poids du corps, '+rtxt(r)+' reps. Quand toutes les séries atteignent '+r.hi+' reps propres, sans balancer, passe aux jambes plus tendues, puis ajoute une charge légère.';
+  return 'Fourchette '+rtxt(r)+' reps ('+rlabel(r)+'). Monte ('+inc.t+') dès que toutes les séries atteignent '+r.hi+' reps, soit '+exTarget(r)+', avec 1 à 2 reps de marge. Une série sous '+r.lo+' reps : trop lourd, garde la charge.';
+}
+function exrLine(e,dl){var r=rng(e.s);if(!r||dl)return '';var inc=incOf(e);return '<br><span class="exm exr">monte dès '+exTarget(r)+' ('+inc.t+')</span>';}
+function ruleP(e,dl){if(dl)return '';var t=ruleTxt(e);return t?'<p class="rule">'+esc(t)+'</p>':'';}
+function verdict(e,kg,repsStr){
+  var r=rng(e.s);if(!r)return '';
+  var reps=parseReps(repsStr),inc=incOf(e),k=(kg!=null&&!isNaN(kg))?kg:null;
+  if(reps.length<r.ns)return 'Note tes '+r.ns+' séries pour voir si tu montes la prochaine fois.';
+  reps=reps.slice(0,r.ns);
+  var below=[],miss=0;
+  reps.forEach(function(x,i){if(x<r.lo)below.push(i+1);if(x<r.hi)miss+=r.hi-x;});
+  if(e.id==='releve')return miss?'Verdict : il te manque '+miss+' rep'+(miss>1?'s':'')+' au total pour atteindre '+exTarget(r)+'. Garde le même exercice.':'Verdict : toutes les séries à '+r.hi+'. Prochaine séance, jambes plus tendues ou charge légère, si tu avais 1 à 2 reps de marge.';
+  if(!miss)return 'Verdict : toutes les séries à '+r.hi+' ou plus. Prochaine séance, '+(k!=null?'monte à '+kgf(k+inc.v)+' kg':'monte la charge ('+inc.t+')')+', si tu avais encore 1 à 2 reps de marge. Sinon garde '+(k!=null?kgf(k)+' kg':'la même charge')+'.';
+  if(below.length)return 'Verdict : série '+below.join(' et ')+' sous '+r.lo+' reps, c’est trop lourd. Prochaine séance, garde '+(k!=null?kgf(k)+' kg':'la même charge')+' et vise '+r.lo+' reps minimum partout. Si ça se répète deux séances de suite, baisse de '+kgf(inc.v)+' kg.';
+  return 'Verdict : garde '+(k!=null?kgf(k)+' kg':'la même charge')+'. Il te manque '+miss+' rep'+(miss>1?'s':'')+' au total pour atteindre '+exTarget(r)+', puis tu montes.';
+}
+function vdFor(e,l,last,dl){
+  if(dl)return l.reps?'Semaine de deload : pas de montée de charge.':'';
+  if(!l.reps)return '';
+  return verdict(e,l.kg!=null?l.kg:(last&&last.kg!=null?last.kg:null),l.reps);
+}
+function liveVd(id,reps){
+  var el=document.getElementById('vd-'+id);if(!el)return;
+  var sx=sessionFor(selected),ex=null;sx.list.forEach(function(x){if(x.id===id)ex=x;});
+  if(!ex)return;
+  var l=lg(get(selected),id),last=lastLog(id,selected);
+  el.textContent=vdFor(ex,{kg:l.kg,reps:reps},last,sx.deload);
+}
+var rulesOpen=false;
+function rulesCard(list,dl){
+  if(dl)return '';
+  var g={},keys=[];
+  list.forEach(function(e){var r=rng(e.s);if(!r)return;var k=rtxt(r);if(!g[k]){g[k]={r:r,n:[]};keys.push(k);}g[k].n.push(e.n.replace(/^Rappel[^:]*:\s*/i,''));});
+  keys.sort(function(a,b){return g[a].r.hi-g[b].r.hi||g[a].r.lo-g[b].r.lo;});
+  var h='<details class="card rulecard"'+(rulesOpen?' open':'')+'><summary>Quand monter la charge</summary>';
+  h+='<p class="rl">Dès que toutes tes séries atteignent le haut de la fourchette, avec 1 à 2 reps de marge (tu aurais pu en faire encore 1 ou 2), tu montes à la séance suivante. Pas avant. Une série sous le bas de la fourchette : trop lourd.</p>';
+  keys.forEach(function(k){var r=g[k].r;h+='<div class="rr"><span class="rk">'+esc(rtxt(r))+' reps<br>'+esc(rlabel(r))+'</span><span class="rv">'+g[k].n.map(esc).join('<br>')+'<br><span class="rm">Monte quand toutes les séries font '+r.hi+'.</span></span></div>';});
+  return h+'</details>';
+}
 function suggest(e,last){
   if(!last||last.kg==null)return null;
-  var reps=(last.reps||'').split(/[^0-9]+/).filter(Boolean).map(Number),top=topReps(e.s),ns=nSets(e.s);
-  if(reps.length>=ns&&ns>0&&top&&reps.every(function(r){return r>=top;}))return {kg:last.kg+2.5,t:'Tout est passé à '+top+' reps : monte à '+fr(last.kg+2.5)+' kg.'};
-  if(top)return {kg:last.kg,t:'Garde '+fr(last.kg)+' kg et vise '+top+' reps sur toutes les séries.'};
-  return null;
+  var r=rng(e.s);if(!r)return null;
+  var reps=parseReps(last.reps),inc=incOf(e);
+  if(e.id==='releve')return null;
+  if(reps.length>=r.ns&&r.ns>0&&reps.slice(0,r.ns).every(function(x){return x>=r.hi;}))return {kg:last.kg+inc.v,t:'Dernière fois : toutes les séries à '+r.hi+' ou plus. Monte à '+kgf(last.kg+inc.v)+' kg ('+inc.t+') si tu avais 1 à 2 reps de marge.'};
+  if(reps.length&&reps.some(function(x){return x<r.lo;}))return {kg:last.kg,t:'Dernière fois : une série sous '+r.lo+' reps, trop lourd. Garde '+kgf(last.kg)+' kg et vise '+r.lo+' reps minimum partout.'};
+  return {kg:last.kg,t:'Garde '+kgf(last.kg)+' kg. Pour monter : '+r.hi+' reps sur toutes les séries.'};
 }
 function renderSession(){
   if(sessView==='week'){renderWeek();return;}
@@ -1299,12 +1361,13 @@ function renderSessionDay(){
   if(sx.p.note)h+='<div class="note">'+esc(sx.p.note)+'</div>';
   h+='<div class="card"><div class="ch" style="margin-bottom:10px"><h2>'+esc(sx.focus)+'</h2><span>environ '+sx.dur+' min</span></div><div class="prog"><div class="bar o"><i id="pbar" style="width:'+pct+'%"></i></div><span id="ptxt">'+nd+'/'+sx.list.length+'</span></div></div>';
   h+=duelHTML(d);
+  h+=rulesCard(sx.list,sx.deload);
   var shown=false;
   sx.list.forEach(function(e){
     if(e.m&&!shown){shown=true;h+='<div class="mini-l">Mini-bloc</div>';}
     var l=lg(day,e.id),last=lastLog(e.id,d),open=openEx===e.id,isPR=l.kg!=null&&s.prByDay[d]&&isPRnow(d,e.id,l.kg);
-    h+='<div class="ex'+(e.m?' mini':'')+(l.done?' done':'')+'"><div class="exh"><button class="circ" data-done="'+esc(e.id)+'" role="checkbox" aria-checked="'+!!l.done+'" aria-label="Marquer '+esc(e.n)+' comme fait">✓</button><button class="tx" data-open="'+esc(e.id)+'" aria-expanded="'+open+'"><span class="exn">'+esc(e.n)+(isPR?'<span class="pr">RECORD</span>':'')+'</span><br><span class="exm">'+esc(e.s)+' · repos '+esc(e.r)+(fmtLog(l)?' · '+esc(fmtLog(l)):'')+'</span></button><span class="arrow">'+(open?'▴':'▾')+'</span></div>';
-    if(open)h+='<div class="exb">'+(e.t?'<p class="tip">'+esc(tipFor(e,last))+'</p>':'')+'<div class="inrow"><div><label for="kg-'+esc(e.id)+'">Charge (kg)</label><input id="kg-'+esc(e.id)+'" type="text" inputmode="decimal" data-lkg="'+esc(e.id)+'" value="'+(l.kg!=null?esc(fr(l.kg)):'')+'" placeholder="'+(last&&last.kg!=null?esc(fr(last.kg)):'0')+'"></div><div><label for="rp-'+esc(e.id)+'">Reps par série</label><input id="rp-'+esc(e.id)+'" type="text" data-lrp="'+esc(e.id)+'" value="'+esc(l.reps||'')+'" placeholder="'+(last&&last.reps?esc(dashReps(last.reps)):'8 - 8 - 7 - 7')+'"></div></div>'+(last?'<p class="last">Dernière fois, '+esc(dlabel(last.d))+' : '+esc(fmtLog(last))+'</p>':'')+(function(){var sg=suggest(e,last);return sg?'<p class="sug">'+esc(sg.t)+(l.kg==null?'<button class="usekg" data-usekg="'+esc(e.id)+'" data-v="'+sg.kg+'">Reprendre '+fr(sg.kg)+' kg</button>':'')+'</p>':'';})()+'<button class="btn ghost restgo" data-rest="'+esc(e.id)+'">Lancer le repos · '+esc(e.r)+'</button></div>';
+    h+='<div class="ex'+(e.m?' mini':'')+(l.done?' done':'')+'"><div class="exh"><button class="circ" data-done="'+esc(e.id)+'" role="checkbox" aria-checked="'+!!l.done+'" aria-label="Marquer '+esc(e.n)+' comme fait">✓</button><button class="tx" data-open="'+esc(e.id)+'" aria-expanded="'+open+'"><span class="exn">'+esc(e.n)+(isPR?'<span class="pr">RECORD</span>':'')+'</span><br><span class="exm">'+esc(e.s)+' · repos '+esc(e.r)+(fmtLog(l)?' · '+esc(fmtLog(l)):'')+'</span>'+exrLine(e,sx.deload)+'</button><span class="arrow">'+(open?'▴':'▾')+'</span></div>';
+    if(open)h+='<div class="exb">'+(e.t?'<p class="tip">'+esc(tipFor(e,last))+'</p>':'')+ruleP(e,sx.deload)+'<div class="inrow"><div><label for="kg-'+esc(e.id)+'">Charge (kg)</label><input id="kg-'+esc(e.id)+'" type="text" inputmode="decimal" data-lkg="'+esc(e.id)+'" value="'+(l.kg!=null?esc(fr(l.kg)):'')+'" placeholder="'+(last&&last.kg!=null?esc(fr(last.kg)):'0')+'"></div><div><label for="rp-'+esc(e.id)+'">Reps par série</label><input id="rp-'+esc(e.id)+'" type="text" data-lrp="'+esc(e.id)+'" value="'+esc(l.reps||'')+'" placeholder="'+(last&&last.reps?esc(dashReps(last.reps)):'8 - 8 - 7 - 7')+'"></div></div>'+(last?'<p class="last">Dernière fois, '+esc(dlabel(last.d))+' : '+esc(fmtLog(last))+'</p>':'')+(function(){var sg=sx.deload?null:suggest(e,last);return sg?'<p class="sug">'+esc(sg.t)+(l.kg==null?'<button class="usekg" data-usekg="'+esc(e.id)+'" data-v="'+sg.kg+'">Reprendre '+kgf(sg.kg)+' kg</button>':'')+'</p>':'';})()+'<p class="exv" id="vd-'+esc(e.id)+'">'+esc(vdFor(e,l,last,sx.deload))+'</p><button class="btn ghost restgo" data-rest="'+esc(e.id)+'">Lancer le repos · '+esc(e.r)+'</button></div>';
     h+='</div>';
   });
   h+='<div style="padding:14px 0 6px"><button class="btn '+(day.done?'done':'orange')+'" data-act="sessdone">'+(day.done?'Séance terminée, toucher pour annuler':'Terminer la séance · +30 XP')+'</button></div>';
@@ -1876,6 +1939,7 @@ document.addEventListener('click',function(e){
     else if(a==='imptext'){var bk=$('#bk');if(bk)importText(bk.value);}
   }
 });
+document.addEventListener('toggle',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('rulecard'))rulesOpen=t.open;},true);
 document.addEventListener('focusin',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-lrp')!=null)t._pv=t.value;});
 document.addEventListener('input',function(e){
   var t=e.target,id;
@@ -1886,12 +1950,12 @@ document.addEventListener('input',function(e){
     if(nv.length>pv.length&&/\d[ \t]+$/.test(nv))nv=nv.replace(/[ \t]+$/,'')+' - ';
     else if(nv.length>pv.length&&/-[ \t]+$/.test(nv)&&/ - $/.test(pv))nv=pv;
     if(nv!==t.value)t.value=nv;
-    t._pv=nv;save(selected,{logs:setLog(id,{reps:nv})});
+    t._pv=nv;save(selected,{logs:setLog(id,{reps:nv})});liveVd(id,nv);
   }
 });
 document.addEventListener('change',function(e){
   var t=e.target,id=t.getAttribute&&t.getAttribute('data-lkg'),rid=t.getAttribute&&t.getAttribute('data-lrp');
-  if(rid){var cv=dashReps(t.value).replace(/[ \t-]+$/,'').replace(/^[ \t-]+/,'');t.value=cv;t._pv=cv;save(selected,{logs:setLog(rid,{reps:cv})});return;}
+  if(rid){var cv=dashReps(t.value).replace(/[ \t-]+$/,'').replace(/^[ \t-]+/,'');t.value=cv;t._pv=cv;save(selected,{logs:setLog(rid,{reps:cv})});liveVd(rid,cv);return;}
   if(id){
     var v=parseNum(t.value),prevV=lg(get(selected),id).kg,prior=null;
     Object.keys(days).forEach(function(k){if(k>=selected||k<START)return;var l=lg(days[k],id);if(l.kg!=null&&!isNaN(l.kg)&&(prior==null||l.kg>prior))prior=l.kg;});
