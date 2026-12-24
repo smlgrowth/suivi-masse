@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="2026.12.24-0836">
+<meta name="app-version" content="2026.12.24-0837">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -649,6 +649,19 @@ function sessionFor(d){
   if(p.extraMini&&!dl){list=list.concat(MINI_PECS);dur+=4;}
   return {key:p.key,sess:s,list:list,dur:dur,deload:dl,p:p,off:false,focus:(p.noMini||dl)?s.focus.split(' + ')[0]:s.focus};
 }
+/* supersets : isolations sur muscles différents, enchaînées sans repos */
+(function(){
+  var P={push:['latpoul','triover'],pushB:['latpush','tripush']};
+  Object.keys(P).forEach(function(k){
+    if(!SESS[k])return;var a,b;
+    SESS[k].ex.forEach(function(e){if(e.id===P[k][0])a=e;if(e.id===P[k][1])b=e;});
+    if(!a||!b)return;
+    a.ss=b.n;b.ss=a.n;a.ssFirst=true;
+    a.r='15 s';b.r='90 s';
+    a.t=a.t+' Superset : enchaîne direct avec l’exercice suivant.';
+    b.t=b.t+' Superset : repos de 90 s après la paire, puis reprends l’exercice précédent.';
+  });
+})();
 var MUS=[['Pecs',['couche','incpush','dips','ecart','pbfly','incline','mp','mh1']],['Dos',['tractions','rowing','tirage','rowapp','rowcab','tirsup']],['Épaules, côtés',['lateral','latpush','latpoul','mh3']],['Épaules, avant',['milbarre','milhal']],['Arrière d’épaule',['facepull']],['Biceps',['curlinc','marteau','curlez','curlpup','curlez2']],['Triceps',['tri','tripush','triover','tribar','tripd']],['Quadriceps',['squat','presse','legext','presseb','mj1']],['Ischios, fessiers',['legcurl','rdl','hip','curlas','mj2']],['Mollets',['mollets','mollas','molreb']],['Abdos',['releve','crunch']]];
 function musOf(id){var r=[];MUS.forEach(function(m){if(m[1].indexOf(id)>=0)r.push(m[0]);});return r;}
 var EXNAME={};Object.keys(SESS).forEach(function(k){SESS[k].ex.forEach(function(e){EXNAME[e.id]=e.n;});});
@@ -1319,7 +1332,7 @@ function ruleTxt(e){
   if(e.id==='releve')return 'Poids du corps, '+rtxt(r)+' reps. Quand toutes les séries atteignent '+r.hi+' reps propres, sans balancer, passe aux jambes plus tendues, puis ajoute une charge légère.';
   return 'Fourchette '+rtxt(r)+' reps ('+rlabel(r)+'). Monte ('+inc.t+') dès que toutes les séries atteignent '+r.hi+' reps, soit '+exTarget(r)+', avec 1 à 2 reps de marge. Une série sous '+r.lo+' reps : trop lourd, garde la charge.';
 }
-function exrLine(e,dl){var r=rng(e.s);if(!r||dl)return '';var inc=incOf(e);return '<br><span class="exm exr">monte dès '+exTarget(r)+' ('+inc.t+')</span>';}
+function exrLine(e,dl){var ssx=e.ss?'<br><span class="exm exr">superset : '+(e.ssFirst?'puis ':'après ')+esc(e.ss.replace(/^Extension /,'').toLowerCase())+'</span>':'';var r=rng(e.s);if(!r||dl)return ssx;var inc=incOf(e);return '<br><span class="exm exr">monte dès '+exTarget(r)+' ('+inc.t+')</span>'+ssx;}
 function ruleP(e,dl){if(dl)return '';var t=ruleTxt(e);return t?'<p class="rule">'+esc(t)+'</p>':'';}
 function verdict(e,kg,repsStr){
   var r=rng(e.s);if(!r)return '';
